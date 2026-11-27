@@ -14,7 +14,7 @@ NOTES = {
 **What this shows.** Most days fall in the Satisfactory and Moderate bands, with a long tail into Severe and beyond. Every view shows the same seasonal cycle: a post-monsoon/winter peak and a monsoon trough. The 30-day lines also show the 2020 drop. That cycle is why the models get calendar features for the prediction date.
 """,
     "1.5": """
-**What this shows.** 24,710 of 29,531 city-days have both today's AQI (after the 3-day forward-fill) and a recorded next-day AQI, and only those rows are used for training and scoring. The split gives 13,263 train, 7,044 validation and 4,403 test rows. 12 cities meet both support rules. Mumbai has a complete final 30 days but fewer than 365 training rows, so the app will not forecast for it.
+**What this shows.** 24,710 of 29,531 city-days have both today's AQI (after the 3-day forward-fill) and a recorded next-day AQI, and only those rows are used for training and scoring. The split gives 13,263 train, 7,044 validation and 4,403 test rows. 12 cities meet both support rules. Mumbai has a complete final 30 days but fewer than 365 training rows, so the app will not forecast for it. Ahmedabad's CO is flagged as a data-quality issue: the app shows a warning badge on it, but still forecasts for it because it passes both support rules.
 """,
     "1.6": """
 **What this shows.** Random Forest (200 trees, max_depth 16, min_samples_leaf 10) has the lowest validation RMSE (53.15), ahead of Linear Regression (55.63) and XGBoost (55.75). All 8 Random Forest configurations land within 0.5 RMSE of each other, so the result does not hinge on one lucky setting.

@@ -74,6 +74,25 @@
     "Thiruvananthapuram",
     "Visakhapatnam"
   ],
+  "excluded_cities": {
+    "Aizawl": "0 training rows (needs 365)",
+    "Amaravati": "345 training rows (needs 365)",
+    "Bhopal": "0 training rows (needs 365)",
+    "Brajrajnagar": "265 training rows (needs 365); 6 valid AQI days in the final 30 (needs 20)",
+    "Chandigarh": "0 training rows (needs 365)",
+    "Coimbatore": "0 training rows (needs 365)",
+    "Ernakulam": "0 training rows (needs 365)",
+    "Guwahati": "0 training rows (needs 365)",
+    "Jorapokhar": "292 training rows (needs 365)",
+    "Kochi": "0 training rows (needs 365)",
+    "Kolkata": "204 training rows (needs 365)",
+    "Mumbai": "224 training rows (needs 365)",
+    "Shillong": "0 training rows (needs 365)",
+    "Talcher": "231 training rows (needs 365); 18 valid AQI days in the final 30 (needs 20)"
+  },
+  "data_quality_notes": {
+    "Ahmedabad": "median CO is 18x the all-city median. AQI values for this city are likely overstated."
+  },
   "city_last_valid_date": {
     "Ahmedabad": "2020-07-01",
     "Amritsar": "2020-07-01",

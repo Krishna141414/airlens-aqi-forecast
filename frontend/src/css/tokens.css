@@ -1,0 +1,88 @@
+/* Living Haze tokens (CLAUDE.md §4). The only place colours and font stacks are declared. */
+
+:root {
+  /* AQI (CPCB hues, tuned): the only chromatic colours with meaning */
+  --aqi-good: #2E9E4F;
+  --aqi-sat: #9BCB4C;
+  --aqi-mod: #F2D13A;
+  --aqi-poor: #F28C28;
+  --aqi-vpoor: #E5403A;
+  --aqi-severe: #8E1B2E;
+  --aqi-beyond: #5A0F1C;
+  --aqi-na: #6B7280;
+  /* Text on an AQI fill: dark ink on the light hues, light ink on the dark ones */
+  --aqi-ink-dark: #0B0D10;
+  --aqi-ink-light: #F7F3EE;
+
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-ui: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Cascadia Mono", ui-monospace, monospace;
+
+  /* Type scale, ratio 1.2, body 16px */
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.2rem;
+  --fs-lg: 1.44rem;
+  --fs-xl: 1.728rem;
+  --fs-2xl: 2.074rem;
+  --fs-3xl: 2.986rem;
+  --fs-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --container: 1280px;
+  --sidebar-w: 15rem;
+
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-medium: 420ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --haze-color: var(--aqi-na); /* set per page from the AQI in view */
+  --haze-strength: 8%;
+}
+
+/* Dark (default) */
+:root,
+html[data-bs-theme="dark"] {
+  --bg: #0B0D10;
+  --surface: #151A21;
+  --surface-2: #1B222C;
+  --border: #273140;
+  --text: #E9EEF5;
+  --text-2: #8A96A8;
+  --accent: #40E0FF;
+  --accent-rgb: 64, 224, 255;
+  --accent-ink: #0B0D10;
+  --focus-ring: #40E0FF;
+  --overlay: rgba(11, 13, 16, 0.72);
+  color-scheme: dark;
+}
+
+/* Light ("Cloud Dancer") */
+html[data-bs-theme="light"] {
+  --bg: #F0EEE9;
+  --surface: #F7F3EE;
+  --surface-2: #FFFFFF;
+  --border: #DDD8CE;
+  --text: #141414;
+  --text-2: #5F5D58;
+  --accent: #1F6F8B;
+  --accent-rgb: 31, 111, 139;
+  --accent-ink: #FFFFFF;
+  --focus-ring: #1F6F8B;
+  --overlay: rgba(240, 238, 233, 0.8);
+  --haze-strength: 6%;
+  color-scheme: light;
+}

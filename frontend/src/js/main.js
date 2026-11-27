@@ -1,0 +1,89 @@
+// Shared on every page: theme toggle, haze tint, htmx + CSRF, Motion micro-interactions.
+import htmx from 'htmx.org';
+import { animate } from 'motion';
+
+window.htmx = htmx;
+htmx.config.defaultSwapStyle = 'innerHTML';
+htmx.config.historyCacheSize = 0;
+
+const root = document.documentElement;
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Theme ---------- */
+function syncToggles() {
+  const dark = root.dataset.bsTheme === 'dark';
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(dark));
+    b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  });
+}
+
+function setTheme(theme) {
+  root.dataset.bsTheme = theme;
+  try { localStorage.setItem('airlens-theme', theme); } catch { /* storage blocked: theme still applies */ }
+  syncToggles();
+  window.dispatchEvent(new CustomEvent('airlens:theme', { detail: theme }));
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-theme-toggle]')) setTheme(root.dataset.bsTheme === 'dark' ? 'light' : 'dark');
+});
+
+/* ---------- Living haze: tint follows the AQI category in view ---------- */
+const CAT_VAR = {
+  Good: '--aqi-good', Satisfactory: '--aqi-sat', Moderate: '--aqi-mod', Poor: '--aqi-poor',
+  'Very Poor': '--aqi-vpoor', Severe: '--aqi-severe', 'Beyond scale (>500)': '--aqi-beyond', Unavailable: '--aqi-na',
+};
+
+export function setHaze(category) {
+  root.style.setProperty('--haze-color', `var(${CAT_VAR[category] || '--aqi-na'})`);
+}
+
+function applyHaze(scope = document) {
+  const el = scope.querySelector('[data-haze-cat]');
+  if (el) setHaze(el.dataset.hazeCat);
+}
+
+/* ---------- htmx: CSRF header on every request ---------- */
+document.body.addEventListener('htmx:configRequest', (e) => {
+  const token = document.querySelector('meta[name="csrf-token"]')?.content;
+  if (token) e.detail.headers['X-CSRFToken'] = token;
+});
+
+/* ---------- Micro: KPI count-up (server renders the final value; JS only animates toward it) ---------- */
+const nf = (dec) => new Intl.NumberFormat('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+function countUp(scope = document) {
+  scope.querySelectorAll('[data-count-to]:not([data-counted])').forEach((el) => {
+    el.dataset.counted = 'true';
+    const to = Number(el.dataset.countTo);
+    const fmt = nf(Number(el.dataset.decimals || 0));
+    if (!Number.isFinite(to) || reduced()) { el.textContent = fmt.format(to); return; }
+    animate(0, to, { duration: 0.9, ease: [0.2, 0.8, 0.2, 1], onUpdate: (v) => { el.textContent = fmt.format(v); } });
+  });
+}
+
+/* ---------- Micro: toast slide ---------- */
+function toasts(scope = document) {
+  scope.querySelectorAll('[data-toast]:not([data-shown])').forEach((el) => {
+    el.dataset.shown = 'true';
+    if (!reduced()) animate(el, { opacity: [0, 1], transform: ['translateY(8px)', 'translateY(0)'] }, { duration: 0.22, ease: [0.2, 0.8, 0.2, 1] });
+    const close = () => {
+      const done = () => el.remove();
+      if (reduced()) return done();
+      animate(el, { opacity: 0, transform: 'translateY(8px)' }, { duration: 0.18 }).then(done);
+    };
+    el.querySelector('[data-toast-close]')?.addEventListener('click', close);
+    if (el.dataset.toast !== 'sticky') setTimeout(close, 6000);
+  });
+}
+
+function enhance(scope = document) {
+  applyHaze(scope);
+  countUp(scope);
+  toasts(scope);
+}
+
+syncToggles();
+enhance();
+document.body.addEventListener('htmx:afterSwap', (e) => enhance(e.target));

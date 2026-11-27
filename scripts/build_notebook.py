@@ -333,6 +333,26 @@ support["supported"] = (support.train_rows >= 365) & (support.valid_days_last30 
 supported_cities = sorted(support.index[support.supported])
 print(f"supported cities ({len(supported_cities)}):", ", ".join(supported_cities))
 print("not supported:", ", ".join(sorted(support.index[~support.supported])))
+
+excluded_cities = {}
+for city, r in support[~support.supported].iterrows():
+    reasons = []
+    if r.train_rows < 365:
+        reasons.append(f"{r.train_rows} training rows (needs 365)")
+    if r.valid_days_last30 < 20:
+        reasons.append(f"{r.valid_days_last30} valid AQI days in the final 30 (needs 20)")
+    excluded_cities[city] = "; ".join(reasons)
+
+# Data-quality flags: a city whose median reading of a model pollutant is > 10x the all-city median.
+DQ_RATIO = 10
+ratio = df.groupby("City")[POLLUTANTS].median() / df[POLLUTANTS].median()
+data_quality_notes = {}
+for city, row in ratio.iterrows():
+    hits = row[row > DQ_RATIO]
+    if len(hits):
+        data_quality_notes[city] = ("; ".join(f"median {p} is {v:.0f}x the all-city median" for p, v in hits.items())
+                                    + ". AQI values for this city are likely overstated.")
+print("data-quality flags:", data_quality_notes)
 model_df.groupby("split").agg(rows=("city", "size"), first=("prediction_date", "min"), last=("prediction_date", "max"))
 """)
 note("1.5")
@@ -534,6 +554,8 @@ feature_info = {
     "feature_columns": FEATURE_COLUMNS, "numeric_features": NUMERIC_FEATURES, "categorical_features": CATEGORICAL_FEATURES,
     "target": TARGET, "pollutants": POLLUTANTS, "ffill_limit": FFILL_LIMIT, "random_state": RANDOM_STATE,
     "supported_cities": supported_cities,
+    "excluded_cities": excluded_cities,
+    "data_quality_notes": data_quality_notes,
     "city_last_valid_date": {c: last_valid[c].strftime("%Y-%m-%d") for c in supported_cities},
     "data_start": DATA_START.strftime("%Y-%m-%d"), "data_end": DATA_END.strftime("%Y-%m-%d"),
     "best_model": best_model, "best_model_display": DISPLAY[best_model], "selection": "lowest validation RMSE",

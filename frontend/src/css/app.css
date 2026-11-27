@@ -1,0 +1,180 @@
+/* Hallmark · v2.0.0 · shape: app screen (landing: story page) · theme: Living Haze (locked by CLAUDE.md §4, design.md-equivalent) · genre: atmospheric-data · signature: the forecast card (number, gauge, category chip, dated label) · modes: dark+light */
+/* critique: monochrome chrome so AQI colour always means something; risk is a flat grey app, countered by the haze layer, Instrument Serif page titles and real data density */
+/* waive 46b/2a: gauge + category donut are required by the spec (CLAUDE.md §4 signature motion 2, BUILD_PROMPT 3.3); ECharts is the locked chart library */
+
+@import "@tabler/core/dist/css/tabler.min.css";
+@import "@tabler/icons-webfont/dist/tabler-icons.min.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
+@import "./tokens.css";
+
+@view-transition { navigation: auto; }
+
+/* ---------- Tabler mapping ---------- */
+:root,
+html[data-bs-theme] {
+  --tblr-body-bg: var(--bg);
+  --tblr-body-color: var(--text);
+  --tblr-emphasis-color: var(--text);
+  --tblr-secondary: var(--text-2);
+  --tblr-secondary-color: var(--text-2);
+  --tblr-bg-surface: var(--surface);
+  --tblr-bg-surface-secondary: var(--surface-2);
+  --tblr-bg-surface-tertiary: var(--surface-2);
+  --tblr-bg-forms: var(--surface-2);
+  --tblr-border-color: var(--border);
+  --tblr-border-color-translucent: var(--border);
+  --tblr-primary: var(--accent);
+  --tblr-primary-rgb: var(--accent-rgb);
+  --tblr-primary-fg: var(--accent-ink);
+  --tblr-primary-darken: color-mix(in oklab, var(--accent), var(--text) 18%);
+  --tblr-link-color: var(--accent);
+  --tblr-link-hover-color: var(--text);
+  --tblr-font-sans-serif: var(--font-ui);
+  --tblr-font-monospace: var(--font-mono);
+  --tblr-body-font-size: var(--fs-base);
+  --tblr-border-radius: var(--radius-sm);
+  --tblr-border-radius-lg: var(--radius);
+  --tblr-box-shadow: none;
+  --tblr-box-shadow-sm: none;
+  --tblr-box-shadow-lg: none;
+  --tblr-shadow-card: none;
+  --tblr-shadow-card-hover: none;
+  --tblr-shadow-dropdown: none;
+  --tblr-shadow-input: none;
+  --tblr-navbar-bg: var(--surface);
+}
+
+.btn { --tblr-btn-box-shadow: none; font-weight: 500; }
+.card {
+  --tblr-card-bg: var(--surface);
+  --tblr-card-border-color: var(--border);
+  --tblr-card-border-radius: var(--radius);
+  --tblr-card-box-shadow: none;
+}
+.dropdown-menu, .modal-content, .toast { box-shadow: none; border: 1px solid var(--border); }
+
+/* ---------- Base ---------- */
+html, body { overflow-x: clip; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+html[data-bs-theme="dark"] body { font-weight: 380; }
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3 { color: var(--text); font-weight: 600; overflow-wrap: break-word; min-width: 0; }
+.page-title, .display-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+.page-title { font-size: var(--fs-2xl); }
+.display-title { font-size: var(--fs-display); }
+
+/* Every number lines up */
+.num, td, th, .stat-value, .table, input[type="number"], input[type="date"] { font-variant-numeric: tabular-nums; }
+.num, .mono { font-family: var(--font-mono); }
+
+.text-2 { color: var(--text-2) !important; }
+.label { font-size: var(--fs-sm); color: var(--text-2); font-weight: 500; }
+.table thead th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-2);
+  background: var(--surface);
+}
+
+/* Focus: instant, visible, accent */
+:where(a, button, input, select, textarea, summary, [tabindex], .btn, .nav-link, .form-check-input):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: none;
+  transition: none;
+}
+
+/* ---------- Living haze ---------- */
+.haze {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 78% -10%, color-mix(in oklab, var(--haze-color) var(--haze-strength), transparent), transparent 70%),
+    radial-gradient(40rem 30rem at 0% 110%, color-mix(in oklab, var(--haze-color) calc(var(--haze-strength) * 0.6), transparent), transparent 70%);
+  transition: opacity var(--dur-medium) var(--ease-out);
+}
+.smog-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; width: 100%; height: 100%; }
+
+/* ---------- AQI category chip ---------- */
+.aqi-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.aqi-chip[data-cat="Good"] { background: var(--aqi-good); color: var(--aqi-ink-dark); }
+.aqi-chip[data-cat="Satisfactory"] { background: var(--aqi-sat); color: var(--aqi-ink-dark); }
+.aqi-chip[data-cat="Moderate"] { background: var(--aqi-mod); color: var(--aqi-ink-dark); }
+.aqi-chip[data-cat="Poor"] { background: var(--aqi-poor); color: var(--aqi-ink-dark); }
+.aqi-chip[data-cat="Very Poor"] { background: var(--aqi-vpoor); color: var(--aqi-ink-light); }
+.aqi-chip[data-cat="Severe"] { background: var(--aqi-severe); color: var(--aqi-ink-light); }
+.aqi-chip[data-cat="Beyond scale (>500)"] { background: var(--aqi-beyond); color: var(--aqi-ink-light); }
+.aqi-chip[data-cat="Unavailable"] { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+
+/* ---------- Data-quality badge (e.g. Ahmedabad CO) ---------- */
+.dq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  background: var(--surface-2);
+  cursor: help;
+}
+.dq-badge .ti { font-size: 0.875rem; }
+
+/* ---------- Stats ---------- */
+.stat-label { font-size: var(--fs-sm); color: var(--text-2); }
+.stat-value { font-family: var(--font-display); font-size: var(--fs-2xl); line-height: 1.1; color: var(--text); }
+.stat-meta { font-size: var(--fs-sm); color: var(--text-2); }
+
+/* ---------- Micro: card hover lift ---------- */
+.card-lift { transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.card-lift:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--border), var(--text-2) 40%); }
+
+/* ---------- htmx skeleton shimmer ---------- */
+.skeleton { display: none; }
+.htmx-request .skeleton, .skeleton.htmx-request { display: block; }
+.htmx-request .skeleton-hide, .skeleton-hide.htmx-request { display: none; }
+.skeleton-block {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--border) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  min-height: 1rem;
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ---------- Reduced motion: final states, instantly ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .card-lift:hover { transform: none; }
+  .skeleton-block { animation: none; }
+  @view-transition { navigation: none; }
+}
