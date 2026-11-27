@@ -96,6 +96,15 @@ def test_inference_row_matches_training_row(history):
         pd.testing.assert_frame_equal(inf[FEATURE_COLUMNS].reset_index(drop=True), train_row)
 
 
+@pytest.mark.parametrize("origin", ["2019-01-12", "2019-01-15"])  # inside the hole: ffilled, then beyond the limit
+def test_inference_row_on_a_missing_day_matches_training_row(history, origin):
+    origin = pd.Timestamp(origin)
+    ff = build_feature_frame(history)
+    inf = build_inference_row(history[history.City == "Alpha"], origin)
+    train_row = _row(ff, "Alpha", origin)[FEATURE_COLUMNS].reset_index(drop=True)
+    pd.testing.assert_frame_equal(inf[FEATURE_COLUMNS].reset_index(drop=True), train_row)
+
+
 def test_inference_row_ignores_rows_after_origin(history):
     hist = history[history.City == "Beta"]
     poisoned = hist.copy()

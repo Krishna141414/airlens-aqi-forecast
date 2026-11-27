@@ -92,6 +92,9 @@ def build_inference_row(city_history_df: pd.DataFrame, origin_date) -> pd.DataFr
     hist = hist[hist["Date"] <= origin]
     if hist.empty:
         raise ValueError(f"No history on or before {origin.date()}")
+    if not (hist["Date"] == origin).any():
+        # Origin has no record: add an empty day so the calendar reaches it, exactly as in training.
+        hist = pd.concat([hist, pd.DataFrame({"City": [hist["City"].iloc[0]], "Date": [origin]})], ignore_index=True)
     frame = build_feature_frame(hist)
     row = frame[frame["origin_date"] == origin]
     if row.empty:
