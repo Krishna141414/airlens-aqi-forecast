@@ -1,0 +1,144 @@
+{
+  "feature_columns": [
+    "aqi_t",
+    "aqi_lag_1",
+    "aqi_lag_2",
+    "aqi_lag_3",
+    "aqi_lag_7",
+    "aqi_roll_mean_3",
+    "aqi_roll_mean_7",
+    "aqi_roll_mean_14",
+    "aqi_roll_std_7",
+    "pm25_t",
+    "pm10_t",
+    "no2_t",
+    "so2_t",
+    "co_t",
+    "o3_t",
+    "pm25_roll_mean_7",
+    "month",
+    "dayofweek",
+    "doy_sin",
+    "doy_cos",
+    "city",
+    "season"
+  ],
+  "numeric_features": [
+    "aqi_t",
+    "aqi_lag_1",
+    "aqi_lag_2",
+    "aqi_lag_3",
+    "aqi_lag_7",
+    "aqi_roll_mean_3",
+    "aqi_roll_mean_7",
+    "aqi_roll_mean_14",
+    "aqi_roll_std_7",
+    "pm25_t",
+    "pm10_t",
+    "no2_t",
+    "so2_t",
+    "co_t",
+    "o3_t",
+    "pm25_roll_mean_7",
+    "month",
+    "dayofweek",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "categorical_features": [
+    "city",
+    "season"
+  ],
+  "target": "target_aqi_next_day",
+  "pollutants": [
+    "PM2.5",
+    "PM10",
+    "NO2",
+    "SO2",
+    "CO",
+    "O3"
+  ],
+  "ffill_limit": 3,
+  "random_state": 42,
+  "supported_cities": [
+    "Ahmedabad",
+    "Amritsar",
+    "Bengaluru",
+    "Chennai",
+    "Delhi",
+    "Gurugram",
+    "Hyderabad",
+    "Jaipur",
+    "Lucknow",
+    "Patna",
+    "Thiruvananthapuram",
+    "Visakhapatnam"
+  ],
+  "city_last_valid_date": {
+    "Ahmedabad": "2020-07-01",
+    "Amritsar": "2020-07-01",
+    "Bengaluru": "2020-07-01",
+    "Chennai": "2020-07-01",
+    "Delhi": "2020-07-01",
+    "Gurugram": "2020-07-01",
+    "Hyderabad": "2020-07-01",
+    "Jaipur": "2020-07-01",
+    "Lucknow": "2020-07-01",
+    "Patna": "2020-07-01",
+    "Thiruvananthapuram": "2020-07-01",
+    "Visakhapatnam": "2020-07-01"
+  },
+  "data_start": "2015-01-01",
+  "data_end": "2020-07-01",
+  "best_model": "random_forest",
+  "best_model_display": "Random Forest",
+  "selection": "lowest validation RMSE",
+  "models": {
+    "linear_regression": {
+      "display_name": "Linear Regression",
+      "file": "models/linear_regression.joblib",
+      "params": {}
+    },
+    "random_forest": {
+      "display_name": "Random Forest",
+      "file": "models/random_forest.joblib",
+      "params": {
+        "max_depth": 16,
+        "min_samples_leaf": 10,
+        "n_estimators": 200
+      }
+    },
+    "xgboost": {
+      "display_name": "XGBoost",
+      "file": "models/xgboost.joblib",
+      "params": {
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "n_estimators": 500,
+        "subsample": 0.8
+      }
+    }
+  },
+  "split": {
+    "split_on": "prediction_date",
+    "train_end": "2018-12-31",
+    "val_start": "2019-01-01",
+    "val_end": "2019-12-31",
+    "test_start": "2020-01-01",
+    "test_end": "2020-07-01",
+    "rows": {
+      "train": 13263,
+      "val": 7044,
+      "test": 4403
+    }
+  },
+  "library_versions": {
+    "python": "3.12.10",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "shap": "0.54.1",
+    "joblib": "1.6.0"
+  }
+}

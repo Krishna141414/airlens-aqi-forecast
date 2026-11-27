@@ -1,0 +1,67 @@
+{
+  "best_model": "random_forest",
+  "selection": "lowest validation RMSE",
+  "note": "Validation metrics come from models fitted on train only; test metrics from models refitted on train+validation.",
+  "models": {
+    "linear_regression": {
+      "display_name": "Linear Regression",
+      "validation": {
+        "MAE": 28.269120764353158,
+        "MSE": 3095.0422998943463,
+        "RMSE": 55.63310435248375,
+        "R2": 0.8324588810550446
+      },
+      "test": {
+        "MAE": 19.77227246058772,
+        "MSE": 1265.6017041353832,
+        "RMSE": 35.57529626208871,
+        "R2": 0.818390600060904
+      }
+    },
+    "random_forest": {
+      "display_name": "Random Forest",
+      "validation": {
+        "MAE": 24.77183635515732,
+        "MSE": 2824.7059930547075,
+        "RMSE": 53.147963207019586,
+        "R2": 0.8470927512741708
+      },
+      "test": {
+        "MAE": 16.295266771732955,
+        "MSE": 1098.8637722707103,
+        "RMSE": 33.14911420039321,
+        "R2": 0.8423169077247485
+      }
+    },
+    "xgboost": {
+      "display_name": "XGBoost",
+      "validation": {
+        "MAE": 25.83377615123361,
+        "MSE": 3108.0994278485114,
+        "RMSE": 55.750331190482726,
+        "R2": 0.8317520713847137
+      },
+      "test": {
+        "MAE": 17.251748829464088,
+        "MSE": 1222.5018453594275,
+        "RMSE": 34.96429386330328,
+        "R2": 0.824575278434981
+      }
+    }
+  },
+  "baseline": {
+    "display_name": "Persistence (tomorrow = today)",
+    "validation": {
+      "MAE": 30.990630323679728,
+      "MSE": 5004.080636002272,
+      "RMSE": 70.73952668771733,
+      "R2": 0.729118639485081
+    },
+    "test": {
+      "MAE": 19.722461957756074,
+      "MSE": 1824.7231433113786,
+      "RMSE": 42.716778241241215,
+      "R2": 0.7381586370902107
+    }
+  }
+}
