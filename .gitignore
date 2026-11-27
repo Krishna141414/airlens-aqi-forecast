@@ -1,0 +1,13 @@
+.venv/
+node_modules/
+__pycache__/
+instance/
+*.db
+.env
+data/raw/
+CLAUDE.md
+BUILD_PROMPT.md
+docs/PLAN.md
+app/static/dist/
+.ipynb_checkpoints/
+.pytest_cache/
