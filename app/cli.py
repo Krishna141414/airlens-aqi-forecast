@@ -22,6 +22,26 @@ def _fail(message: str) -> None:
     raise click.ClickException(message)
 
 
+def _drain_console_input() -> None:
+    """Discard keystrokes already buffered on a Windows console.
+
+    Windows getpass reads keys with msvcrt.getwch() and stops at the first '\\r' or '\\n'.
+    ConPTY terminals (VS Code, Windows Terminal) can deliver Enter as '\\r\\n', so the '\\n'
+    from one prompt stays buffered and the next getpass returns '' immediately.
+    """
+    try:
+        import msvcrt
+    except ImportError:  # not Windows
+        return
+    while msvcrt.kbhit():
+        msvcrt.getwch()
+
+
+def read_password(prompt: str) -> str:
+    _drain_console_input()
+    return getpass.getpass(prompt).rstrip("\r\n")
+
+
 @click.command("create-admin")
 @with_appcontext
 def create_admin() -> None:
@@ -35,11 +55,13 @@ def create_admin() -> None:
     if db.session.query(User).filter_by(email=email).first():
         _fail(f"An account with {email} already exists.")
 
-    password = getpass.getpass("Password (min 8 characters): ")
+    password = read_password("Password (min 8 characters): ")
     if len(password) < MIN_PASSWORD:
-        _fail(f"The password must be at least {MIN_PASSWORD} characters.")
-    if getpass.getpass("Repeat password: ") != password:
-        _fail("The passwords do not match.")
+        _fail(f"The password must be at least {MIN_PASSWORD} characters (got {len(password)}).")
+    repeat = read_password("Repeat password: ")
+    if repeat != password:
+        # Lengths only, never the content: tells a typo apart from a terminal input problem.
+        _fail(f"The passwords do not match (first entry {len(password)} characters, second {len(repeat)}).")
 
     user = User(name=name or "Admin", email=email, role="Admin", active=True)
     user.set_password(password)

@@ -1,4 +1,9 @@
 import csv
+import sys
+from collections import deque
+from types import SimpleNamespace
+
+import pytest
 
 from app.models import AirQualityRecord, MLModel, User
 
@@ -17,6 +22,44 @@ def test_create_admin_hashes_password(app, db, monkeypatch):
     user = db.session.query(User).one()
     assert user.email == "admin@example.com" and user.role == "Admin" and user.active
     assert user.password_hash != "s3cure-pass" and user.check_password("s3cure-pass")
+
+
+class FakeConsole:
+    """Keystrokes for each password prompt arrive when that prompt starts reading, like a real user typing."""
+
+    def __init__(self, lines):
+        self.lines = deque(lines)
+        self.buffer = deque()
+
+    def getwch(self):
+        if not self.buffer and self.lines:
+            self.buffer.extend(self.lines.popleft())
+        return self.buffer.popleft()
+
+    def kbhit(self):
+        return bool(self.buffer)
+
+    def putwch(self, _c):
+        pass
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="exercises the real Windows getpass (msvcrt)")
+@pytest.mark.parametrize("enter", ["\r\n", "\r"], ids=["conpty-crlf", "conhost-cr"])
+def test_create_admin_real_windows_getpass(app, db, monkeypatch, enter):
+    import getpass
+    import msvcrt
+
+    console = FakeConsole([f"s3cure-pass{enter}", f"s3cure-pass{enter}"])
+    for name in ("getwch", "kbhit", "putwch"):
+        monkeypatch.setattr(msvcrt, name, getattr(console, name))
+    # win_getpass only reads the console when sys.stdin is the real stdin; CliRunner swaps stdin.
+    same = object()
+    monkeypatch.setattr(getpass, "sys", SimpleNamespace(stdin=same, __stdin__=same))
+    monkeypatch.setattr("app.cli.getpass.getpass", getpass.win_getpass)
+
+    result = app.test_cli_runner().invoke(args=["create-admin"], input="Asha Admin\nadmin@example.com\n")
+    assert result.exit_code == 0, result.output
+    assert db.session.query(User).one().check_password("s3cure-pass")
 
 
 def test_create_admin_rejects_mismatch_and_short(app, db, monkeypatch):
