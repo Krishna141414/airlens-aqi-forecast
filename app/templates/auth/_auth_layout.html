@@ -1,0 +1,19 @@
+{% extends "layouts/public.html" %}
+{% block body_class %}auth{% endblock %}
+{% block toasts %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-card card">
+    <div class="card-body">
+      <h1 class="page-title">{% block heading %}{% endblock %}</h1>
+      {% block intro %}{% endblock %}
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="alert alert-{{ 'danger' if category == 'danger' else 'info' }}" role="{{ 'alert' if category == 'danger' else 'status' }}">{{ message }}</div>
+      {% endfor %}
+      {% block form %}{% endblock %}
+    </div>
+  </div>
+  <p class="auth-switch text-2">{% block switch %}{% endblock %}</p>
+</section>
+{% endblock %}

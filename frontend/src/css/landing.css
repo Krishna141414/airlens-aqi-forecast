@@ -1,0 +1,113 @@
+/* Landing: hero, pinned story sections, server-rendered SVG minicharts, forecast demo card. */
+
+.hero {
+  min-height: calc(100svh - 4rem);
+  display: grid;
+  align-items: center;
+  padding-block: var(--space-7);
+}
+.hero-inner { display: grid; gap: var(--space-7); align-items: center; }
+.hero-copy { display: grid; gap: var(--space-5); min-width: 0; }
+.hero-card { margin: 0; display: grid; gap: var(--space-3); }
+.hero-card figcaption { font-size: var(--fs-sm); }
+@media (min-width: 62rem) {
+  .hero-inner.has-card { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+.hero-title { max-width: 16ch; margin: 0; }
+.hero-lede { font-size: var(--fs-md); color: var(--text-2); max-width: 44ch; margin: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+  max-width: 44rem;
+}
+.hero-stats dt { font-weight: 500; font-size: var(--fs-sm); color: var(--text-2); }
+.hero-stats dd { margin: var(--space-1) 0 0; font-variant-numeric: tabular-nums; }
+
+/* Split headline: lines clip their words while they rise (set up by landing.js only) */
+.hero-title .split-line { overflow: clip; padding-bottom: 0.08em; }
+
+.story {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--border);
+}
+.story-inner {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+@media (min-width: 62rem) {
+  .story-inner { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8); }
+}
+.story-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-3xl);
+  line-height: 1.05;
+  margin: 0 0 var(--space-4);
+}
+.story-text p { font-size: var(--fs-md); color: var(--text-2); max-width: 46ch; }
+.story-visual { margin: 0; display: grid; gap: var(--space-3); }
+.story-visual figcaption { font-size: var(--fs-sm); }
+
+.minichart { width: 100%; height: auto; display: block; overflow: visible; }
+.minichart .grid { stroke: var(--border); stroke-width: 1; }
+.minichart .baseline { stroke: var(--text-2); stroke-width: 1; }
+.minichart .axis { fill: var(--text-2); font-family: var(--font-mono); font-size: 12px; }
+.minichart .value { fill: var(--text-2); font-family: var(--font-mono); font-size: 11px; }
+.minichart .label { fill: var(--text); font-family: var(--font-ui); font-size: 13px; }
+.minichart .bar { transform-box: fill-box; transform-origin: 50% 100%; }
+.minichart .bar-h { transform-origin: 0% 50%; }
+
+/* ---------- Forecast demo ---------- */
+.forecast-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-3);
+}
+.forecast-card p { margin: 0; }
+.forecast-city { font-weight: 600; }
+.forecast-value { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.num-display { font-family: var(--font-display); font-size: clamp(3.5rem, 2.5rem + 3vw, 5rem); line-height: 0.9; font-variant-numeric: tabular-nums; }
+.forecast-label { color: var(--text-2); font-size: var(--fs-sm); }
+.forecast-line .history-line { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.forecast-line .forecast-dash { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 4; }
+.forecast-line .forecast-dot { fill: var(--accent); }
+.forecast-line .actual-ring { fill: none; stroke: var(--text-2); stroke-width: 2; }
+.minichart .bar-accent { fill: var(--accent); }
+.minichart .bar-muted { fill: var(--text-2); }
+.forecast-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--fs-xs); }
+.key { display: inline-block; vertical-align: middle; }
+.key-line { width: 14px; height: 2px; background: var(--text); }
+.key-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.key-ring { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--text-2); }
+.recorded { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-2); }
+
+.cta { padding-block: var(--space-8); border-top: 1px solid var(--border); }
+.cta-inner { display: grid; gap: var(--space-4); }
+.cta-inner p { color: var(--text-2); font-size: var(--fs-md); max-width: 52ch; margin: 0; }
+
+/* Two renderings of each SVG chart so text stays legible: small screens get the narrow one */
+.minichart-sm { display: none; }
+.story-text .dq-badge { margin-top: var(--space-2); }
+
+@media (max-width: 40rem) {
+  .hero-stats { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .story { min-height: auto; padding-block: var(--space-7); }
+  .minichart-lg { display: none; }
+  .minichart-sm { display: block; }
+}
+@media (max-width: 30rem) {
+  .site-nav-actions .btn-primary { display: none; }
+}

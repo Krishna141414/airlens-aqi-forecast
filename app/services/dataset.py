@@ -1,4 +1,4 @@
-﻿"""Importing city-day CSVs into AirQualityRecord. Used by `flask import-data` and the admin upload."""
+"""Importing city-day CSVs into AirQualityRecord. Used by `flask import-data` and the admin upload."""
 from __future__ import annotations
 
 from dataclasses import dataclass

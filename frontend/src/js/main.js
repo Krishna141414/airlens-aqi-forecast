@@ -1,4 +1,5 @@
 // Shared on every page: theme toggle, haze tint, htmx + CSRF, Motion micro-interactions.
+import '@tabler/core/dist/js/tabler.esm.min.js'; // Bootstrap collapse, dropdowns, tooltips
 import htmx from 'htmx.org';
 import { animate } from 'motion';
 

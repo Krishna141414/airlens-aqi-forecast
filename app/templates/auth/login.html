@@ -1,0 +1,17 @@
+{% extends "auth/_auth_layout.html" %}
+{% from "partials/macros.html" import field %}
+{% block title %}Log in{% endblock %}
+{% block heading %}Log in{% endblock %}
+{% block form %}
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.email, type="email", autocomplete="email") }}
+  {{ field(form.password, autocomplete="current-password") }}
+  <label class="form-check mb-4">
+    {{ form.remember(class="form-check-input") }}
+    <span class="form-check-label">{{ form.remember.label.text }}</span>
+  </label>
+  <button type="submit" class="btn btn-primary w-100">Log in</button>
+</form>
+{% endblock %}
+{% block switch %}No account yet? <a href="{{ url_for('auth.register') }}">Create one</a>{% endblock %}

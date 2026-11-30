@@ -1,0 +1,110 @@
+{% extends "layouts/public.html" %}
+{% from "partials/macros.html" import aqi_chip, dq_badge with context %}
+{% from "partials/minicharts.html" import column_svg, bar_svg %}
+{% block title %}AirLens{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block canvas %}<canvas class="smog-canvas" data-smog aria-hidden="true"></canvas>{% endblock %}
+
+{% macro forecast_card(demo) -%}
+<div class="forecast-card">
+  <p class="forecast-city">{{ demo.city }}</p>
+  <p class="forecast-value"><span class="num-display">{{ demo.predicted }}</span> {{ aqi_chip(demo.predicted_category) }}</p>
+  <p class="forecast-label">Forecast for {{ demo.prediction_date.strftime('%d %b %Y') }}, based on data up to {{ demo.origin_date.strftime('%d %b %Y') }}. Not live AQI.</p>
+  {% if demo.chart %}
+  <svg class="minichart forecast-line" viewBox="{{ demo.chart.viewbox }}" role="img" aria-label="AQI for the 14 days up to {{ demo.origin_date.strftime('%d %b %Y') }}, then the forecast of {{ demo.predicted }} and the recorded value of {{ demo.actual }}.">
+    <line class="grid" x1="{{ demo.chart.origin_x }}" x2="{{ demo.chart.origin_x }}" y1="{{ demo.chart.top }}" y2="{{ demo.chart.bottom }}"/>
+    <path class="history-line" d="{{ demo.chart.history }}"/>
+    {% if demo.chart.bridge %}<path class="forecast-dash" d="{{ demo.chart.bridge }}"/>{% endif %}
+    {% if demo.chart.actual %}<circle class="actual-ring" cx="{{ demo.chart.actual.x }}" cy="{{ demo.chart.actual.y }}" r="5"/>{% endif %}
+    <circle class="forecast-dot" cx="{{ demo.chart.forecast.x }}" cy="{{ demo.chart.forecast.y }}" r="5"/>
+  </svg>
+  <p class="forecast-legend text-2"><span class="key key-line" aria-hidden="true"></span>Recorded AQI <span class="key key-dot" aria-hidden="true"></span>Forecast <span class="key key-ring" aria-hidden="true"></span>Recorded next day</p>
+  {% endif %}
+  <p class="recorded">Recorded value — not used by the model: <span class="num">{{ demo.actual }}</span> {{ aqi_chip(demo.actual_category) }}</p>
+</div>
+{%- endmacro %}
+
+{% block content %}
+<section class="hero" data-haze-cat="{{ stats.avg_category if stats else 'Unavailable' }}" data-smog-aqi="{{ stats.avg_aqi|round|int if stats else 0 }}" data-smog-cat="{{ stats.avg_category if stats else 'Unavailable' }}">
+  <div class="container-capped hero-inner{{ ' has-card' if demo }}">
+    <div class="hero-copy">
+      <h1 class="display-title hero-title" data-split>Five years of India's air, and what tomorrow looks like.</h1>
+      <p class="hero-lede">Daily AQI for {{ stats.cities if stats else 26 }} cities from 2015 to mid-2020, and a next-day forecast for {{ metrics.supported if metrics else 12 }}.</p>
+      {% include "partials/entry_actions.html" %}
+      {% if stats %}
+      <dl class="hero-stats">
+        <div><dt>Daily readings</dt><dd class="stat-value" data-count-to="{{ stats.records }}">{{ stats.records|thousands }}</dd></div>
+        <div><dt>Cities</dt><dd class="stat-value" data-count-to="{{ stats.cities }}">{{ stats.cities }}</dd></div>
+        <div><dt>Years of data</dt><dd class="stat-value" data-count-to="{{ stats.years }}" data-decimals="1">{{ stats.years }}</dd></div>
+      </dl>
+      {% endif %}
+    </div>
+    {% if demo %}
+    <figure class="hero-card">
+      {{ forecast_card(demo) }}
+      <figcaption class="text-2">The first day of the 2020 test set for {{ demo.city }}, from the {{ demo.model }} model, which never saw this day in training.</figcaption>
+    </figure>
+    {% endif %}
+  </div>
+</section>
+
+{% if stats %}
+<section class="story" aria-labelledby="story-winter" data-haze-cat="{{ high_month.category }}" data-smog-aqi="{{ high_month.mean|round|int }}" data-smog-cat="{{ high_month.category }}">
+  <div class="container-capped story-inner">
+    <div class="story-text">
+      <h2 id="story-winter" class="story-title">Winter is when the air turns.</h2>
+      <p>Averaged across every city, AQI sits near {{ low_month.mean|round|int }} in {{ low_month.full }}. By {{ high_month.full }} it reaches {{ high_month.mean|round|int }}, and it stays high into the new year.</p>
+    </div>
+    <figure class="story-visual">
+      {% set t %}Average AQI by month across all cities: {% for b in month_chart.bars %}{{ b.label }} {{ b.value }}{{ ', ' if not loop.last }}{% endfor %}.{% endset %}
+      {{ column_svg(month_chart, t, 'lg') }}
+      {{ column_svg(month_chart_sm, t, 'sm') }}
+      <figcaption class="text-2">Mean daily AQI by calendar month, all cities, 2015 to 2020. Bar colour is the CPCB category.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="story" aria-labelledby="story-cities" data-haze-cat="{{ ranking[1].category }}" data-smog-aqi="{{ ranking[1].mean|round|int }}" data-smog-cat="{{ ranking[1].category }}">
+  <div class="container-capped story-inner">
+    <div class="story-text">
+      <h2 id="story-cities" class="story-title">Some cities breathe much worse air.</h2>
+      <p>{{ ranking[1].city }} averages {{ ranking[1].mean|round|int }}, {{ ranking[2].city }} {{ ranking[2].mean|round|int }} and {{ ranking[3].city }} {{ ranking[3].mean|round|int }}. {{ ranking[0].city }} reads higher still, but its carbon monoxide readings are implausibly high, so its numbers carry a data-quality warning.</p>
+      {{ dq_badge(ranking[0].city) }}
+    </div>
+    <figure class="story-visual">
+      {% set t %}Average AQI by city, highest first: {% for r in ranking_chart.rows %}{{ r.label }} {{ r.value }}{{ ', ' if not loop.last }}{% endfor %}.{% endset %}
+      {{ bar_svg(ranking_chart, t, 'lg', marker=dq_notes) }}
+      {{ bar_svg(ranking_chart_sm, t, 'sm', marker=dq_notes) }}
+      <figcaption class="text-2">Mean daily AQI, top {{ ranking|length }} of {{ stats.cities }} cities.{% if dq_notes %} * Data-quality warning.{% endif %}</figcaption>
+    </figure>
+  </div>
+</section>
+{% endif %}
+
+{% if metrics %}
+<section class="story" aria-labelledby="story-forecast" data-haze-cat="{{ demo.predicted_category if demo else 'Unavailable' }}" data-smog-aqi="{{ demo.predicted if demo else 0 }}" data-smog-cat="{{ demo.predicted_category if demo else 'Unavailable' }}">
+  <div class="container-capped story-inner">
+    <div class="story-text">
+      <h2 id="story-forecast" class="story-title">Tomorrow, from today's readings.</h2>
+      <p>The model reads two weeks of AQI and pollutant data and predicts the next day. On 2020 data it is off by {{ metrics.mae|round(1) }} points on an average day, against {{ metrics.baseline_mae|round(1) }} for simply repeating today's value.</p>
+    </div>
+    <figure class="story-visual">
+      {% set t %}Mean absolute error on 2020 test data, lower is better: {% for r in mae_chart.rows %}{{ r.label }} {{ r.value }}{{ ', ' if not loop.last }}{% endfor %}.{% endset %}
+      {{ bar_svg(mae_chart, t, 'lg', fill='accent') }}
+      {{ bar_svg(mae_chart_sm, t, 'sm', fill='accent') }}
+      <figcaption class="text-2">Mean absolute error in AQI points on the 2020 test set (lower is better). "Repeat today" predicts tomorrow's AQI as today's.</figcaption>
+    </figure>
+  </div>
+</section>
+{% endif %}
+
+<section class="cta">
+  <div class="container-capped cta-inner">
+    <h2 class="story-title">Look up your city.</h2>
+    <p>Browse readings back to 2015 and compare cities. A forecast for a past date sits next to what was actually recorded.</p>
+    {% include "partials/entry_actions.html" %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ asset('dist/landing.js') }}"></script>{% endblock %}

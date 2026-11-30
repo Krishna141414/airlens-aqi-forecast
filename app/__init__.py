@@ -41,7 +41,23 @@ def create_app(config_object=None) -> Flask:
 
 
 def _register_template_helpers(app: Flask) -> None:
+    from pathlib import Path
+
+    from flask import url_for
+
     app.jinja_env.filters["aqi_category"] = aqi_category
+    app.jinja_env.filters["thousands"] = lambda v: f"{v:,.0f}"
+
+    @app.template_global()
+    def asset(filename: str) -> str:
+        """Static URL with an mtime query string, so rebuilt bundles are never served stale."""
+        path = Path(app.static_folder) / filename
+        version = int(path.stat().st_mtime) if path.exists() else 0
+        return url_for("static", filename=filename, v=version)
+
+    @app.template_global()
+    def has_endpoint(endpoint: str) -> bool:
+        return endpoint in app.view_functions
 
     @app.context_processor
     def inject_globals():

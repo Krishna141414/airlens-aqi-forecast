@@ -1,0 +1,9 @@
+{% for category, message in get_flashed_messages(with_categories=true) %}
+<div class="toast show airlens-toast" role="{{ 'alert' if category == 'danger' else 'status' }}" data-toast data-kind="{{ category }}">
+  <div class="toast-body">
+    <i class="ti {{ 'ti-alert-circle' if category == 'danger' else 'ti-check' if category == 'success' else 'ti-info-circle' }}" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+    <button type="button" class="btn-close" data-toast-close aria-label="Dismiss"></button>
+  </div>
+</div>
+{% endfor %}

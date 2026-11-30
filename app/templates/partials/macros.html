@@ -1,0 +1,44 @@
+{% macro aqi_chip(category, value=none) -%}
+<span class="aqi-chip" data-cat="{{ category }}">{% if value is not none %}<span class="num">{{ value }}</span> {% endif %}{{ category }}</span>
+{%- endmacro %}
+
+{% macro dq_badge(city) -%}
+{% if dq_notes and city in dq_notes %}
+<span class="dq-badge" tabindex="0" title="{{ dq_notes[city] }}" aria-label="Data-quality warning for {{ city }}: {{ dq_notes[city] }}">
+  <i class="ti ti-alert-triangle" aria-hidden="true"></i>Data quality
+</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro field(f, type=none, autocomplete=none, hint=none) -%}
+{% set attrs = {"class": "form-control" ~ (" is-invalid" if f.errors else "")} %}
+{% if type %}{% set _ = attrs.update({"type": type}) %}{% endif %}
+{% if autocomplete %}{% set _ = attrs.update({"autocomplete": autocomplete}) %}{% endif %}
+{% if hint %}{% set _ = attrs.update({"aria-describedby": f.id ~ "-hint"}) %}{% endif %}
+{% if f.errors %}{% set _ = attrs.update({"aria-invalid": "true"}) %}{% endif %}
+<div class="mb-3">
+  {{ f.label(class="form-label") }}
+  {{ f(**attrs) }}
+  {% if hint %}<div class="form-hint" id="{{ f.id }}-hint">{{ hint }}</div>{% endif %}
+  {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro theme_toggle() -%}
+<button type="button" class="btn btn-icon btn-ghost theme-toggle" data-theme-toggle aria-pressed="true" aria-label="Switch to light theme">
+  <i class="ti ti-sun icon-light" aria-hidden="true"></i>
+  <i class="ti ti-moon icon-dark" aria-hidden="true"></i>
+</button>
+{%- endmacro %}
+
+{% macro artifacts_banner() -%}
+{% if artifacts_missing %}
+<div class="alert alert-warning banner" role="alert">
+  <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+  <div>
+    <strong>Model files not found. Run the notebook first.</strong>
+    <div class="text-2">Missing in <code>artifacts/</code>: {{ artifacts_missing|join(', ') }}. History pages still work; forecasts and model pages need these files.</div>
+  </div>
+</div>
+{% endif %}
+{%- endmacro %}

@@ -1,0 +1,34 @@
+{# Server-rendered SVG charts. Geometry comes from app/services/minicharts.py. #}
+
+{% macro column_svg(c, title, size) -%}
+<svg class="minichart minichart-{{ size }}" viewBox="{{ c.viewbox }}" role="img" aria-label="{{ title }}">
+  {% for g in c.grid %}
+  <line class="grid" x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ g.y }}" y2="{{ g.y }}"/>
+  <text class="axis" x="{{ c.left - 8 }}" y="{{ g.y + 4 }}" text-anchor="end">{{ g.label }}</text>
+  {% endfor %}
+  <line class="baseline" x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ c.base }}" y2="{{ c.base }}"/>
+  {% for b in c.bars %}
+  <rect class="bar aqi-fill" data-cat="{{ b.category }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2"/>
+  {% if size == 'lg' %}<text class="value" x="{{ b.cx }}" y="{{ b.y - 6 }}" text-anchor="middle">{{ b.value }}</text>{% endif %}
+  <text class="axis" x="{{ b.cx }}" y="{{ c.label_y }}" text-anchor="middle">{{ b.label if size == 'lg' else b.label[:1] }}</text>
+  {% endfor %}
+</svg>
+{%- endmacro %}
+
+{% macro bar_svg(c, title, size, fill='aqi', marker=none) -%}
+<svg class="minichart minichart-{{ size }}" viewBox="{{ c.viewbox }}" role="img" aria-label="{{ title }}">
+  {% for g in c.grid %}
+  <line class="grid" x1="{{ g.x }}" x2="{{ g.x }}" y1="0" y2="{{ c.grid_bottom }}"/>
+  <text class="axis" x="{{ g.x }}" y="{{ c.axis_y }}" text-anchor="middle">{{ g.label }}</text>
+  {% endfor %}
+  {% for r in c.rows %}
+  <text class="label" x="{{ c.x0 - 10 }}" y="{{ r.ty + 4 }}" text-anchor="end">{{ r.label }}{% if marker and r.label in marker %} *{% endif %}</text>
+  {% if fill == 'aqi' %}
+  <rect class="bar bar-h aqi-fill" data-cat="{{ r.category }}" x="{{ c.x0 }}" y="{{ r.y }}" width="{{ r.w }}" height="{{ r.h }}" rx="2"/>
+  {% else %}
+  <rect class="bar bar-h {{ 'bar-accent' if r.highlight else 'bar-muted' }}" x="{{ c.x0 }}" y="{{ r.y }}" width="{{ r.w }}" height="{{ r.h }}" rx="2"/>
+  {% endif %}
+  <text class="value" x="{{ r.vx }}" y="{{ r.ty + 4 }}">{{ r.value }}</text>
+  {% endfor %}
+</svg>
+{%- endmacro %}

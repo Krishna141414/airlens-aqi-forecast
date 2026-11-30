@@ -11,3 +11,5 @@ docs/PLAN.md
 app/static/dist/
 .ipynb_checkpoints/
 .pytest_cache/
+.playwright-mcp/
+.hallmark/

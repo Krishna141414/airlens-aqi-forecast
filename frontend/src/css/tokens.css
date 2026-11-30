@@ -55,7 +55,7 @@
 
 /* Dark (default) */
 :root,
-html[data-bs-theme="dark"] {
+[data-bs-theme="dark"] {
   --bg: #0B0D10;
   --surface: #151A21;
   --surface-2: #1B222C;
@@ -71,7 +71,7 @@ html[data-bs-theme="dark"] {
 }
 
 /* Light ("Cloud Dancer") */
-html[data-bs-theme="light"] {
+[data-bs-theme="light"] {
   --bg: #F0EEE9;
   --surface: #F7F3EE;
   --surface-2: #FFFFFF;
@@ -80,7 +80,7 @@ html[data-bs-theme="light"] {
   --text-2: #5F5D58;
   --accent: #1F6F8B;
   --accent-rgb: 31, 111, 139;
-  --accent-ink: #FFFFFF;
+  --accent-ink: #F7F3EE;
   --focus-ring: #1F6F8B;
   --overlay: rgba(240, 238, 233, 0.8);
   --haze-strength: 6%;
