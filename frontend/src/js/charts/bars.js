@@ -7,8 +7,10 @@ import { anim, aqiColor, nf } from './util.js';
 registerChart('bars', (chart, data, el, ctx) => {
   const { t } = ctx;
   const horizontal = !!data.horizontal;
-  const catAxis = { type: 'category', axisTick: { show: false }, axisLabel: { interval: 0, hideOverlap: true } };
-  const valAxis = { type: 'value', name: data.yName || data.xName || '', nameLocation: 'end' };
+  const few = (data.items || data.categories).length <= 12;
+  const wrap = (s) => (!horizontal && few && s.length > 9 ? s.replace(' ', '\n') : s);
+  const catAxis = { type: 'category', axisTick: { show: false }, axisLabel: { interval: few ? 0 : 'auto', hideOverlap: !few, formatter: wrap, lineHeight: 14 } };
+  const valAxis = { type: 'value', name: data.yName || '', nameLocation: 'end', nameTextStyle: { align: horizontal ? 'right' : 'left', color: t.text2 } };
   let categories;
   let series;
 
@@ -40,11 +42,11 @@ registerChart('bars', (chart, data, el, ctx) => {
 
   chart.setOption({
     ...anim(ctx, { animationDelay: (i) => i * 25 }),
-    grid: { left: 8, right: horizontal ? 48 : 16, top: series.length > 1 ? 36 : 16, bottom: 8, containLabel: true },
-    legend: series.length > 1 ? { top: 0, left: 0 } : undefined,
+    grid: { left: 8, right: horizontal ? 48 : 16, top: series.length > 1 || data.yName ? 40 : 16, bottom: 8, containLabel: true },
+    legend: series.length > 1 ? { top: 0, right: 0 } : undefined,
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v) => (v == null ? '—' : nf(data.decimals ?? 1).format(v)) },
-    xAxis: horizontal ? valAxis : catAxis,
-    yAxis: horizontal ? { ...catAxis, inverse: true } : valAxis,
+    xAxis: horizontal ? valAxis : { ...catAxis, data: categories },
+    yAxis: horizontal ? { ...catAxis, data: categories, inverse: true } : valAxis,
     series,
   });
 });

@@ -29,9 +29,11 @@
     {{ chart("bars", seasonal, 280, "Mean AQI by season.") }}
   {{ panel_close() }}
 
-  {{ panel_open("AQI distribution", "Days per 25-point AQI bin, coloured by CPCB category.") }}
-    {{ chart("bars", distribution, 280, "Histogram of daily AQI for " ~ scope ~ ".") }}
-  {{ panel_close() }}
+  <div class="span-2">
+    {{ panel_open("AQI distribution", "Days per 25-point AQI bin (bin start shown), coloured by CPCB category. Values above 600 are grouped in the last bin.") }}
+      {{ chart("bars", distribution, 280, "Histogram of daily AQI for " ~ scope ~ ".") }}
+    {{ panel_close() }}
+  </div>
 
   {{ panel_open("Pollutant levels", "Mean concentration: µg/m³, CO in mg/m³.") }}
     {{ chart("bars", pollutants, 280, "Mean pollutant concentrations for " ~ scope ~ ".") }}

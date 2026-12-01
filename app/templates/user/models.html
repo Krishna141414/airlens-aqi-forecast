@@ -52,7 +52,7 @@
 </div>
 
 <div class="viz-grid">
-  {{ panel_open("Recorded vs forecast", best.display ~ ", " ~ (scatter.n|thousands) ~ " test-set days" ~ (", every " ~ (scatter.n // scatter.points|length) ~ "th shown" if scatter.points|length < scatter.n else "") ~ ". Dashed line: a perfect forecast.") }}
+  {{ panel_open("Recorded vs forecast", best.display ~ ", " ~ (scatter.n|thousands) ~ " test-set days" ~ (", " ~ (scatter.points|length|thousands) ~ " of them plotted" if scatter.points|length < scatter.n else "") ~ ". Dashed line: a perfect forecast.") }}
     {% if scatter.points %}{{ chart("scatter", scatter, 340, "Scatter of recorded against forecast AQI on the 2020 test set.") }}{% else %}<p class="text-2">The notebook's test-set predictions file is missing.</p>{% endif %}
   {{ panel_close() }}
   {% if sample %}
