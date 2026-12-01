@@ -22,7 +22,7 @@
 <div class="kpi-grid">
   {{ stat("Records", summary.records|thousands) }}
   {{ stat("Cities", summary.cities) }}
-  {{ stat("Date range", summary.first.strftime('%b %Y') ~ " to " ~ summary.last.strftime('%b %Y')) }}
+  {{ stat("Time span", (((summary.last - summary.first).days / 365.25)|round(1)) ~ " years", summary.first.strftime('%d %b %Y') ~ " to " ~ summary.last.strftime('%d %b %Y')) }}
   {{ stat("Days without AQI", summary.missing_aqi|thousands, "Kept as missing, never filled with 0") }}
   {{ stat("Outlier flags", summary.outliers|thousands, "Above the city's 99.9th percentile; kept") }}
 </div>

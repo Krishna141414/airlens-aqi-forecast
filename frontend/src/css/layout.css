@@ -60,6 +60,8 @@ main:focus { outline: none; }
 }
 .btn { transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); min-height: 2.5rem; }
 .btn-lg { min-height: 3rem; }
+.btn > .ti { margin-right: var(--space-2); }
+.btn-icon > .ti { margin-right: 0; }
 .theme-toggle { width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; }
 .theme-toggle .ti { font-size: 1.25rem; }
 [data-bs-theme="dark"] .theme-toggle .icon-dark,

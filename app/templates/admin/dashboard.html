@@ -11,7 +11,7 @@
   {{ stat("Models available", counts.models ~ " of 3") }}
   {{ stat("Forecasts made", counts.predictions|thousands, count=counts.predictions) }}
 </div>
-<div class="viz-grid">
+<div class="stack">
   {{ panel_open("Latest forecasts", none) }}
     {% if recent %}
     <div class="table-wrap">

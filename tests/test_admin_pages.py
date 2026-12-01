@@ -80,6 +80,14 @@ def test_reports_csv(admin, data):
     assert admin.get("/admin/reports/nope.csv").status_code == 404
 
 
+def test_city_report_never_writes_nan(admin, db):
+    df = city_rows("Lucknow", days=10)
+    df["PM10"] = None  # a city with no PM10 readings at all
+    import_records(df)
+    body = admin.get("/admin/reports/cities.csv").get_data(as_text=True)
+    assert "nan" not in body.lower()
+
+
 def test_admin_sees_all_forecasts_and_details(admin, client, make_user, data, db):
     from app.models import AQIPrediction
 

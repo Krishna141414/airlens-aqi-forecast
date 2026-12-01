@@ -194,6 +194,11 @@ def predictions_csv():
 
 
 # ---------------------------------------------------------------- reports
+def _r1(v):
+    """Round to 1 decimal; missing stays empty (never 'nan' or 0)."""
+    return "" if v is None or pd.isna(v) else round(float(v), 1)
+
+
 def _report(kind: str, df: pd.DataFrame):
     """Returns (title, header, rows) for one report."""
     if kind == "cities":
@@ -202,8 +207,8 @@ def _report(kind: str, df: pd.DataFrame):
         for city, s in g:
             v = s["AQI"].dropna()
             cats = s["AQI_Category"].value_counts(normalize=True)
-            out.append([city, len(s), len(v), round(v.mean(), 1) if len(v) else "", int(v.min()) if len(v) else "",
-                        int(v.max()) if len(v) else "", round(s["PM2.5"].mean(), 1), round(s["PM10"].mean(), 1),
+            out.append([city, len(s), len(v), _r1(v.mean()), int(v.min()) if len(v) else "",
+                        int(v.max()) if len(v) else "", _r1(s["PM2.5"].mean()), _r1(s["PM10"].mean()),
                         *[round(float(cats.get(c, 0)) * 100, 1) for c in CATEGORY_ORDER]])
         out.sort(key=lambda r: (r[3] == "", -(r[3] or 0)))
         header = ["city", "records", "valid_aqi_days", "avg_aqi", "min_aqi", "max_aqi", "avg_pm25", "avg_pm10",

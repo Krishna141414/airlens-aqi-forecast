@@ -73,7 +73,10 @@
 
 /* ---------- Tables ---------- */
 .table-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-2) 0 var(--space-3); }
-.table-wrap { overflow-x: auto; margin-bottom: var(--space-4); }
+.table-wrap { overflow-x: auto; overflow-y: hidden; margin-bottom: var(--space-4); }
+.stack { display: grid; gap: var(--space-4); }
+.upload-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
+.container-capped > .panel, .container-capped > .stack, .section .panel { margin-bottom: var(--space-5); }
 .data-table { margin: 0; --tblr-table-bg: transparent; }
 .data-table th, .data-table td { white-space: nowrap; padding: var(--space-2) var(--space-4); border-color: var(--border); }
 .data-table tbody tr:hover { background: var(--surface-2); }
