@@ -1,0 +1,291 @@
+// AirLens semantic model: tables, columns, relationships and measures for Phase 4.4.
+// Apply through the Power BI Modeling MCP once the five CSVs are imported (table names = file names):
+//   cleaned_air_quality, city_aqi_summary, model_comparison, historical_predictions, aqi_predictions
+// Each block below is one object. Format strings and display folders are given in the header comment.
+// Rules carried over from the app: CPCB bands come from AQI_Category (computed by aqi_core, never re-derived);
+// metrics are read from model_comparison as exported by the notebook (never recomputed or rounded up).
+
+
+// ============================================================================
+// CALCULATED TABLES
+// ============================================================================
+
+// TABLE DimDate   (mark as date table on [Date])
+DimDate =
+VAR FirstDate = MIN ( cleaned_air_quality[Date] )
+VAR LastDate =
+    MAX (
+        MAX ( cleaned_air_quality[Date] ),
+        MAX ( MAX ( historical_predictions[prediction_date] ), MAX ( aqi_predictions[prediction_date] ) )
+    )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( DATE ( YEAR ( FirstDate ), 1, 1 ), DATE ( YEAR ( LastDate ), 12, 31 ) ),
+        "Year", YEAR ( [Date] ),
+        "Month", MONTH ( [Date] ),
+        "MonthName", FORMAT ( [Date], "mmm" ),
+        "YearMonth", FORMAT ( [Date], "yyyy-mm" ),
+        "Season",
+            // IMD seasons, identical to aqi_core/seasons.py
+            SWITCH (
+                TRUE (),
+                MONTH ( [Date] ) IN { 12, 1, 2 }, "Winter",
+                MONTH ( [Date] ) IN { 3, 4, 5 }, "Summer",
+                MONTH ( [Date] ) IN { 6, 7, 8, 9 }, "Monsoon",
+                "Post-Monsoon"
+            ),
+        "SeasonOrder",
+            SWITCH (
+                TRUE (),
+                MONTH ( [Date] ) IN { 12, 1, 2 }, 1,
+                MONTH ( [Date] ) IN { 3, 4, 5 }, 2,
+                MONTH ( [Date] ) IN { 6, 7, 8, 9 }, 3,
+                4
+            )
+    )
+// Sort by: MonthName -> Month, Season -> SeasonOrder.  Hide: Month, SeasonOrder.
+
+// TABLE DimCity
+DimCity =
+DISTINCT (
+    UNION (
+        SELECTCOLUMNS ( cleaned_air_quality, "City", cleaned_air_quality[City] ),
+        SELECTCOLUMNS ( city_aqi_summary, "City", city_aqi_summary[city] ),
+        SELECTCOLUMNS ( historical_predictions, "City", historical_predictions[city] ),
+        SELECTCOLUMNS ( aqi_predictions, "City", aqi_predictions[city] )
+    )
+)
+
+// TABLE DimCategory   (CPCB bands in their natural order, for axes, legends and the % Days by Category measure)
+DimCategory =
+DATATABLE (
+    "AQI_Category", STRING, "CategoryOrder", INTEGER, "AQI Range", STRING,
+    {
+        { "Good", 1, "0-50" },
+        { "Satisfactory", 2, "51-100" },
+        { "Moderate", 3, "101-200" },
+        { "Poor", 4, "201-300" },
+        { "Very Poor", 5, "301-400" },
+        { "Severe", 6, "401-500" },
+        { "Beyond scale (>500)", 7, ">500" },
+        { "Unavailable", 8, "no reading" }
+    }
+)
+// Sort by: AQI_Category -> CategoryOrder.  Hide: CategoryOrder.
+
+
+// ============================================================================
+// CALCULATED COLUMNS
+// ============================================================================
+
+// COLUMN cleaned_air_quality[Category Order]   (hidden; sort AQI_Category by it)
+Category Order =
+LOOKUPVALUE ( DimCategory[CategoryOrder], DimCategory[AQI_Category], cleaned_air_quality[AQI_Category] )
+
+
+// ============================================================================
+// RELATIONSHIPS   (all single-direction, many-to-one, from fact to dimension)
+// ============================================================================
+// cleaned_air_quality[Date]             -> DimDate[Date]
+// historical_predictions[prediction_date] -> DimDate[Date]
+// aqi_predictions[prediction_date]      -> DimDate[Date]
+// cleaned_air_quality[City]             -> DimCity[City]
+// city_aqi_summary[city]                -> DimCity[City]
+// historical_predictions[city]          -> DimCity[City]
+// aqi_predictions[city]                 -> DimCity[City]
+// cleaned_air_quality[AQI_Category]     -> DimCategory[AQI_Category]
+// model_comparison stays disconnected (model-level facts, filtered by its own Model and Split slicers).
+
+
+// ============================================================================
+// MEASURES   (home table: cleaned_air_quality unless stated; display folder in brackets)
+// ============================================================================
+
+// [Air quality]  format: #,0
+Total Records = COUNTROWS ( cleaned_air_quality )
+
+// [Air quality]  format: #,0
+Total Cities = DISTINCTCOUNT ( cleaned_air_quality[City] )
+
+// [Air quality]  format: #,0   (days that have a recorded AQI; missing AQI is never counted as 0)
+Days With AQI = COUNT ( cleaned_air_quality[AQI] )
+
+// [Air quality]  format: #,0.0
+Avg AQI = AVERAGE ( cleaned_air_quality[AQI] )
+
+// [Air quality]  format: #,0
+Max AQI = MAX ( cleaned_air_quality[AQI] )
+
+// [Air quality]  format: #,0
+Min AQI = MIN ( cleaned_air_quality[AQI] )
+
+// [Air quality]  format: 0.0%   (share of all days in the current filter context, per CPCB category)
+% Days by Category =
+DIVIDE (
+    COUNTROWS ( cleaned_air_quality ),
+    CALCULATE ( COUNTROWS ( cleaned_air_quality ), REMOVEFILTERS ( DimCategory ), REMOVEFILTERS ( cleaned_air_quality[AQI_Category] ) )
+)
+
+// [Air quality]  format: text   (CPCB band of the average; rounds to an integer first, like aqi_core)
+Avg AQI Category =
+VAR v = ROUND ( [Avg AQI], 0 )
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( v ) || v < 0, "Unavailable",
+        v <= 50, "Good",
+        v <= 100, "Satisfactory",
+        v <= 200, "Moderate",
+        v <= 300, "Poor",
+        v <= 400, "Very Poor",
+        v <= 500, "Severe",
+        "Beyond scale (>500)"
+    )
+
+// [Air quality]  format: text   (hex for conditional formatting: Format > Fill > fx > Field value)
+Avg AQI Colour =
+SWITCH (
+    [Avg AQI Category],
+    "Good", "#2E9E4F",
+    "Satisfactory", "#9BCB4C",
+    "Moderate", "#F2D13A",
+    "Poor", "#F28C28",
+    "Very Poor", "#E5403A",
+    "Severe", "#8E1B2E",
+    "Beyond scale (>500)", "#5A0F1C",
+    "#6B7280"
+)
+
+// [Pollutants]  format: #,0.0
+Avg PM2.5 = AVERAGE ( cleaned_air_quality[PM2.5] )
+
+// [Pollutants]  format: #,0.0
+Avg PM10 = AVERAGE ( cleaned_air_quality[PM10] )
+
+// [Pollutants]  format: #,0.0
+Avg NO2 = AVERAGE ( cleaned_air_quality[NO2] )
+
+// [Pollutants]  format: #,0.0
+Avg SO2 = AVERAGE ( cleaned_air_quality[SO2] )
+
+// [Pollutants]  format: #,0.00
+Avg CO = AVERAGE ( cleaned_air_quality[CO] )
+
+// [Pollutants]  format: #,0.0
+Avg O3 = AVERAGE ( cleaned_air_quality[O3] )
+
+
+// ---- Model metrics: read from model_comparison exactly as the notebook exported them -------------
+// Home table: model_comparison.  With one model and one split in context they return that row's value;
+// otherwise blank, so a card never shows an average of unrelated metrics.
+
+// [Model metrics]  format: #,0.00
+MAE =
+IF (
+    HASONEVALUE ( model_comparison[model] ) && HASONEVALUE ( model_comparison[split] ),
+    SELECTEDVALUE ( model_comparison[MAE] )
+)
+
+// [Model metrics]  format: #,0.00
+RMSE =
+IF (
+    HASONEVALUE ( model_comparison[model] ) && HASONEVALUE ( model_comparison[split] ),
+    SELECTEDVALUE ( model_comparison[RMSE] )
+)
+
+// [Model metrics]  format: 0.000
+R² =
+IF (
+    HASONEVALUE ( model_comparison[model] ) && HASONEVALUE ( model_comparison[split] ),
+    SELECTEDVALUE ( model_comparison[R2] )
+)
+
+// [Model metrics]  format: #,0.00   (test split, for cards that ignore the Split slicer)
+Test MAE = CALCULATE ( [MAE], model_comparison[split] = "test" )
+
+// [Model metrics]  format: #,0.00
+Test RMSE = CALCULATE ( [RMSE], model_comparison[split] = "test" )
+
+// [Model metrics]  format: 0.000
+Test R² = CALCULATE ( [R²], model_comparison[split] = "test" )
+
+// [Model metrics]  format: #,0.00   (the honest reference: tomorrow = today)
+Baseline Test RMSE =
+CALCULATE (
+    SELECTEDVALUE ( model_comparison[RMSE] ),
+    model_comparison[model] = "Persistence baseline",
+    model_comparison[split] = "test",
+    REMOVEFILTERS ( model_comparison[model] )
+)
+
+// [Model metrics]  format: text   (chosen by lowest validation RMSE in the notebook)
+Best Model Name =
+CALCULATE (
+    SELECTEDVALUE ( model_comparison[model] ),
+    model_comparison[is_best] = TRUE (),
+    model_comparison[split] = "validation",
+    REMOVEFILTERS ( model_comparison[model] )
+)
+
+
+// ---- Forecast errors on the 2020 test set (home table: historical_predictions) --------------------
+// error = predicted - actual (positive = over-forecast), exported per row by the notebook.
+
+// [Forecast errors]  format: #,0.0   (mean signed error = bias)
+Forecast Error = AVERAGE ( historical_predictions[error] )
+
+// [Forecast errors]  format: #,0.0   (mean absolute error over the rows in context)
+Abs Error = AVERAGE ( historical_predictions[abs_error] )
+
+// [Forecast errors]  format: #,0.0
+Forecast RMSE = SQRT ( AVERAGEX ( historical_predictions, historical_predictions[error] ^ 2 ) )
+
+// [Forecast errors]  format: #,0
+Avg Predicted AQI = AVERAGE ( historical_predictions[predicted_aqi] )
+
+// [Forecast errors]  format: #,0
+Avg Actual AQI = AVERAGE ( historical_predictions[actual_aqi] )
+
+// [Forecast errors]  format: 0.0%   (forecast landed in the same CPCB band as the recorded value)
+Category Hit Rate =
+DIVIDE (
+    COUNTROWS ( FILTER ( historical_predictions, historical_predictions[predicted_category] = historical_predictions[actual_category] ) ),
+    COUNTROWS ( historical_predictions )
+)
+
+
+// ---- Forecasts made in the Flask app (home table: aqi_predictions) -------------------------------
+
+// [App forecasts]  format: #,0
+Generated Forecasts = COUNTROWS ( aqi_predictions )
+
+// [App forecasts]  format: #,0
+Avg Generated Forecast = AVERAGE ( aqi_predictions[predicted_aqi] )
+
+
+// ============================================================================
+// VALIDATION QUERIES   (run through the Modeling MCP DAX query tool after creating the objects)
+// Expected values come from artifacts/metrics.json and the dataset itself.
+// ============================================================================
+
+// 1. Totals: expect 29,531 records, 26 cities, Avg AQI 166.46, 24,850 days with AQI.
+EVALUATE ROW ( "Records", [Total Records], "Cities", [Total Cities], "Avg AQI", [Avg AQI], "Days with AQI", [Days With AQI] )
+
+// 2. Model metrics: expect Random Forest test RMSE 33.15, baseline 42.72, best = Random Forest.
+EVALUATE
+ROW (
+    "Best", [Best Model Name],
+    "RF test RMSE", CALCULATE ( [Test RMSE], model_comparison[model] = "Random Forest" ),
+    "Baseline test RMSE", [Baseline Test RMSE]
+)
+
+// 3. % Days by Category should sum to 100% across all categories.
+EVALUATE
+SUMMARIZECOLUMNS ( DimCategory[AQI_Category], DimCategory[CategoryOrder], "Pct", [% Days by Category] )
+ORDER BY DimCategory[CategoryOrder]
+
+// 4. Row-level test errors reproduce metrics.json to within the export's 0.1 rounding:
+//    Random Forest MAE 16.296 / RMSE 33.150 / bias +2.53 (metrics.json: 16.295 / 33.149);
+//    XGBoost 17.252 / 34.965; Linear Regression 19.772 / 35.576. Category hit rate RF 79.7%.
+EVALUATE
+SUMMARIZECOLUMNS ( historical_predictions[model], "MAE", [Abs Error], "RMSE", [Forecast RMSE], "Bias", [Forecast Error] )
