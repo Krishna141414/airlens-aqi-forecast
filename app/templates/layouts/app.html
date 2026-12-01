@@ -20,6 +20,27 @@
 ] %}
 {% set nav = admin_nav if current_user.is_admin else user_nav %}
 {% block body_class %}app-shell{% endblock %}
+{% macro account_actions() -%}
+<div class="app-topbar-actions">
+  {{ theme_toggle() }}
+  <div class="dropdown">
+    <button class="btn btn-ghost account-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu for {{ current_user.name }}">
+      <span class="avatar avatar-sm" aria-hidden="true">{{ current_user.name[:1]|upper }}</span>
+      <span class="account-name">{{ current_user.name }}</span>
+      <span class="account-role text-2">{{ current_user.role }}</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+      {% if has_endpoint('user.profile') %}<a class="dropdown-item" href="{{ url_for('user.profile') }}"><i class="ti ti-user" aria-hidden="true"></i>Profile</a>{% endif %}
+      {% if has_endpoint('user.change_password') %}<a class="dropdown-item" href="{{ url_for('user.change_password') }}"><i class="ti ti-key" aria-hidden="true"></i>Change password</a>{% endif %}
+      <div class="dropdown-divider"></div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="dropdown-item"><i class="ti ti-logout" aria-hidden="true"></i>Log out</button>
+      </form>
+    </div>
+  </div>
+</div>
+{%- endmacro %}
 {% block body %}
 <aside class="navbar navbar-vertical navbar-expand-lg app-sidebar" data-bs-theme="dark" aria-label="Main">
   <div class="container-fluid">
@@ -29,6 +50,7 @@
     <a class="wordmark navbar-brand" href="{{ url_for('public.home') }}" aria-label="AirLens home">
       <span class="wordmark-mark" aria-hidden="true"></span>AirLens
     </a>
+    <div class="mobile-actions">{{ account_actions() }}</div>
     <div class="collapse navbar-collapse" id="sidebar-menu">
       <ul class="navbar-nav">
         {% for endpoint, label, icon in nav if has_endpoint(endpoint) %}
@@ -48,25 +70,7 @@
   <header class="app-topbar">
     <div class="app-topbar-inner">
       <p class="app-topbar-context text-2">{% block context %}Data from 1 Jan 2015 to 1 Jul 2020{% endblock %}</p>
-      <div class="app-topbar-actions">
-        {{ theme_toggle() }}
-        <div class="dropdown">
-          <button class="btn btn-ghost account-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="avatar avatar-sm" aria-hidden="true">{{ current_user.name[:1]|upper }}</span>
-            <span class="account-name">{{ current_user.name }}</span>
-            <span class="account-role text-2">{{ current_user.role }}</span>
-          </button>
-          <div class="dropdown-menu dropdown-menu-end">
-            {% if has_endpoint('user.profile') %}<a class="dropdown-item" href="{{ url_for('user.profile') }}"><i class="ti ti-user" aria-hidden="true"></i>Profile</a>{% endif %}
-            {% if has_endpoint('user.change_password') %}<a class="dropdown-item" href="{{ url_for('user.change_password') }}"><i class="ti ti-key" aria-hidden="true"></i>Change password</a>{% endif %}
-            <div class="dropdown-divider"></div>
-            <form method="post" action="{{ url_for('auth.logout') }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="dropdown-item"><i class="ti ti-logout" aria-hidden="true"></i>Log out</button>
-            </form>
-          </div>
-        </div>
-      </div>
+      {{ account_actions() }}
     </div>
   </header>
 

@@ -164,6 +164,15 @@ main:focus { outline: none; }
 .airlens-toast[data-kind="danger"] .ti { color: var(--aqi-vpoor); }
 .airlens-toast[data-kind="success"] .ti { color: var(--accent); }
 
+/* One header on every width: below 62rem the sidebar bar carries the actions and the top bar is hidden */
+.mobile-actions { display: none; }
 @media (max-width: 61.99rem) {
-  .account-name, .account-role, .app-topbar-context { display: none; }
+  .app-topbar { display: none; }
+  .app-sidebar { position: sticky; top: 0; z-index: 100; border-right: 0; border-bottom: 1px solid var(--border); }
+  .app-sidebar > .container-fluid { flex-wrap: wrap; align-items: center; }
+  .mobile-actions { display: flex; margin-left: auto; order: 2; }
+  .app-sidebar .navbar-toggler { order: 0; }
+  .navbar-vertical.app-sidebar .navbar-brand { order: 1; margin-inline: var(--space-3) 0; padding-block: var(--space-3); }
+  .app-sidebar .navbar-collapse { order: 3; flex-basis: 100%; }
+  .account-name, .account-role { display: none; }
 }
