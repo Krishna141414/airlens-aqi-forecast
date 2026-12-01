@@ -64,21 +64,23 @@
   </div>
 </section>
 
-<section class="story" aria-labelledby="story-cities" data-haze-cat="{{ ranking[1].category }}" data-smog-aqi="{{ ranking[1].mean|round|int }}" data-smog-cat="{{ ranking[1].category }}">
+{% if story_clean %}
+<section class="story" aria-labelledby="story-cities" data-haze-cat="{{ story_clean[0].category }}" data-smog-aqi="{{ story_clean[0].mean|round|int }}" data-smog-cat="{{ story_clean[0].category }}">
   <div class="container-capped story-inner">
     <div class="story-text">
       <h2 id="story-cities" class="story-title">Some cities breathe much worse air.</h2>
-      <p>{{ ranking[1].city }} averages {{ ranking[1].mean|round|int }}, {{ ranking[2].city }} {{ ranking[2].mean|round|int }} and {{ ranking[3].city }} {{ ranking[3].mean|round|int }}. {{ ranking[0].city }} reads higher still, but its carbon monoxide readings are implausibly high, so its numbers carry a data-quality warning.</p>
-      {{ dq_badge(ranking[0].city) }}
+      <p>{{ story_sentence }}{% if story_flagged %} {{ story_flagged.city }} reads higher still, but its {{ story_pollutant or "pollutant" }} readings are implausibly high, so its numbers carry a data-quality warning.{% endif %}</p>
+      {% if story_flagged %}{{ dq_badge(story_flagged.city) }}{% endif %}
     </div>
     <figure class="story-visual">
       {% set t %}Average AQI by city, highest first: {% for r in ranking_chart.rows %}{{ r.label }} {{ r.value }}{{ ', ' if not loop.last }}{% endfor %}.{% endset %}
       {{ bar_svg(ranking_chart, t, 'lg', marker=dq_notes) }}
       {{ bar_svg(ranking_chart_sm, t, 'sm', marker=dq_notes) }}
-      <figcaption class="text-2">Mean daily AQI, top {{ ranking|length }} of {{ stats.cities }} cities.{% if dq_notes %} * Data-quality warning.{% endif %}</figcaption>
+      <figcaption class="text-2">Mean daily AQI, top {{ ranking|length }} of {{ stats.cities }} cities.{% if dq_notes and ranking|selectattr('city', 'in', dq_notes)|list %} * Data-quality warning.{% endif %}</figcaption>
     </figure>
   </div>
 </section>
+{% endif %}
 {% endif %}
 
 {% if metrics %}

@@ -1,3 +1,5 @@
+import re
+
 from flask import redirect, render_template, url_for
 from flask_login import current_user
 
@@ -15,6 +17,7 @@ def index():
     if ctx["stats"]:
         months = analytics.monthly_means()
         ranking = analytics.city_ranking(RANKING_ROWS)
+        ctx.update(_ranking_story(ranking, get_artifacts().data_quality_notes()))
         ctx.update(
             months=months,
             low_month=min(months, key=lambda m: m["mean"]),
@@ -51,6 +54,25 @@ def index():
     except ArtifactsMissing:
         ctx["metrics"], ctx["demo"] = None, None
     return render_template("public/landing.html", **ctx)
+
+
+POLLUTANT_NAMES = {"CO": "carbon monoxide", "SO2": "sulphur dioxide", "NO2": "nitrogen dioxide", "O3": "ozone",
+                   "PM2.5": "PM2.5", "PM10": "PM10"}
+
+
+def _ranking_story(ranking: list[dict], dq_notes: dict) -> dict:
+    """Sentence parts for the city story, built from whatever cities exist (any count, any flags)."""
+    clean = [r for r in ranking if r["city"] not in dq_notes][:3]
+    if not clean:
+        return {"story_clean": [], "story_flagged": None}
+    flagged = next((r for r in ranking if r["city"] in dq_notes and r["mean"] > clean[0]["mean"]), None)
+    pollutant = None
+    if flagged:
+        m = re.search(r"median (\S+) is", dq_notes[flagged["city"]])
+        pollutant = POLLUTANT_NAMES.get(m.group(1), m.group(1)) if m else None
+    parts = [f"{r['city']} averages {round(r['mean'])}" if i == 0 else f"{r['city']} {round(r['mean'])}" for i, r in enumerate(clean)]
+    sentence = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    return {"story_clean": clean, "story_sentence": sentence + ".", "story_flagged": flagged, "story_pollutant": pollutant}
 
 
 @bp.route("/home")
