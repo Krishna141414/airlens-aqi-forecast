@@ -1,0 +1,65 @@
+{% extends "layouts/app.html" %}
+{% from "partials/ui.html" import chart, panel_open, panel_close, empty_state %}
+{% block title %}Models{% endblock %}
+{% block page_title %}Models{% endblock %}
+{% block page_sub %}{% if not missing %}<p class="page-sub text-2">Three regressors trained in the notebook on data up to {{ split.train_end }}, tuned on {{ split.val_start[:4] }}, scored once on {{ split.test_start }} to {{ split.test_end }}. Nothing here is retrained.</p>{% endif %}{% endblock %}
+{% block content %}
+{% if missing %}
+  {{ empty_state("Model files not found", "Run the notebook first; it writes artifacts/metrics.json and the three model files.", none, none, "ti-alert-triangle") }}
+{% else %}
+<section class="best-panel card" aria-labelledby="best-title">
+  <div>
+    <p class="label">Best model, chosen by {{ selection }}</p>
+    <h2 class="best-name" id="best-title">{{ best.display }}</h2>
+    <p class="text-2">On 2020 test data it is off by <span class="num">{{ '%.1f'|format(best.test.MAE) }}</span> AQI points on an average day (RMSE <span class="num">{{ '%.1f'|format(best.test.RMSE) }}</span>). Repeating today's value is off by <span class="num">{{ '%.1f'|format(baseline.test.MAE) }}</span> (RMSE <span class="num">{{ '%.1f'|format(baseline.test.RMSE) }}</span>).</p>
+  </div>
+  <dl class="detail-list detail-list-compact">
+    {% for k, v in best.params.items() %}<div><dt class="mono">{{ k }}</dt><dd class="num">{{ v }}</dd></div>{% endfor %}
+  </dl>
+</section>
+
+<div class="table-wrap card">
+  <table class="table table-vcenter data-table">
+    <caption class="visually-hidden">Validation and test metrics for each model and the persistence baseline.</caption>
+    <thead>
+      <tr><th scope="col" rowspan="2">Model</th><th scope="colgroup" colspan="3" class="num-col">Validation (2019)</th><th scope="colgroup" colspan="3" class="num-col">Test (2020)</th><th scope="col" rowspan="2">File</th></tr>
+      <tr><th scope="col" class="num-col">MAE</th><th scope="col" class="num-col">RMSE</th><th scope="col" class="num-col">R²</th><th scope="col" class="num-col">MAE</th><th scope="col" class="num-col">RMSE</th><th scope="col" class="num-col">R²</th></tr>
+    </thead>
+    <tbody>
+      {% for c in cards %}
+      <tr{% if c.is_best %} class="row-best"{% endif %}>
+        <th scope="row">{{ c.display }}{% if c.is_best %} <span class="tag tag-accent">Best</span>{% endif %}</th>
+        {% for s in [c.val, c.test] %}<td class="num-col">{{ '%.2f'|format(s.MAE) }}</td><td class="num-col">{{ '%.2f'|format(s.RMSE) }}</td><td class="num-col">{{ '%.3f'|format(s.R2) }}</td>{% endfor %}
+        <td>{% if c.status == 'Available' %}<span class="text-2">Available</span>{% else %}<span class="status-missing">Missing</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      <tr class="row-baseline">
+        <th scope="row">{{ baseline.display }}</th>
+        {% for s in [baseline.val, baseline.test] %}<td class="num-col">{{ '%.2f'|format(s.MAE) }}</td><td class="num-col">{{ '%.2f'|format(s.RMSE) }}</td><td class="num-col">{{ '%.3f'|format(s.R2) }}</td>{% endfor %}
+        <td><span class="text-2">Reference only</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p class="text-2 small-note">{{ test_note }} The 2020 test period includes the COVID-19 lockdown, when pollution fell sharply, so test errors are not directly comparable with 2019.</p>
+
+<div class="viz-grid viz-grid-3">
+  {% for m in comparison %}
+    {{ panel_open(m.title, "Lower is better." if m.chart.lowerIsBetter else "Higher is better.") }}
+      {{ chart("bars", m.chart, 260, m.title ~ " for each model and the persistence baseline, validation and test.") }}
+    {{ panel_close() }}
+  {% endfor %}
+</div>
+
+<div class="viz-grid">
+  {{ panel_open("Recorded vs forecast", best.display ~ ", " ~ (scatter.n|thousands) ~ " test-set days" ~ (", every " ~ (scatter.n // scatter.points|length) ~ "th shown" if scatter.points|length < scatter.n else "") ~ ". Dashed line: a perfect forecast.") }}
+    {% if scatter.points %}{{ chart("scatter", scatter, 340, "Scatter of recorded against forecast AQI on the 2020 test set.") }}{% else %}<p class="text-2">The notebook's test-set predictions file is missing.</p>{% endif %}
+  {{ panel_close() }}
+  {% if sample %}
+  {{ panel_open(sample_city ~ " in 2020", "Recorded AQI against the " ~ best.display ~ " next-day forecast, test period.") }}
+    {{ chart("timeseries", sample, 340, "Line chart of recorded and forecast AQI for " ~ sample_city ~ " in 2020.") }}
+  {{ panel_close() }}
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

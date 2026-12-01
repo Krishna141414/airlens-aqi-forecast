@@ -1,0 +1,22 @@
+{% extends "layouts/app.html" %}
+{% block title %}My forecasts{% endblock %}
+{% block page_title %}My forecasts{% endblock %}
+{% block page_actions %}<a class="btn btn-ghost" href="{{ url_for('user.predictions_csv', city=city or '', start=start or '', end=end or '') }}"><i class="ti ti-download" aria-hidden="true"></i>Download CSV</a>{% endblock %}
+{% block content %}
+<form class="filter-bar card" method="get" action="{{ url_for('user.predictions') }}"
+      hx-get="{{ url_for('user.predictions') }}" hx-target="#predictions-results" hx-push-url="true" hx-trigger="change, submit" hx-indicator="#predictions-results">
+  <div class="field">
+    <label class="form-label" for="city">City</label>
+    <select class="form-select" id="city" name="city">
+      <option value="">All cities</option>
+      {% for c in my_cities %}<option value="{{ c }}"{% if c == city %} selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field"><label class="form-label" for="start">Forecast date from</label><input class="form-control" type="date" id="start" name="start" value="{{ start or '' }}"></div>
+  <div class="field"><label class="form-label" for="end">To</label><input class="form-control" type="date" id="end" name="end" value="{{ end or '' }}"></div>
+  <div class="field field-actions"><button type="submit" class="btn btn-primary">Filter</button></div>
+</form>
+<div id="predictions-results" class="results">
+  {% include "user/_predictions_results.html" %}
+</div>
+{% endblock %}

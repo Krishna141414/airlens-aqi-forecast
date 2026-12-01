@@ -1,4 +1,64 @@
 {% extends "layouts/app.html" %}
+{% from "partials/macros.html" import aqi_chip, dq_badge with context %}
+{% from "partials/ui.html" import chart, panel_open, panel_close, empty_state, stat %}
 {% block title %}Dashboard{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
-{% block content %}{# Built in Group B. #}{% endblock %}
+{% block page_sub %}{% if not empty %}<p class="page-sub text-2">{{ kpi.records|thousands }} daily readings across {{ kpi.cities }} cities.</p>{% endif %}{% endblock %}
+
+{% block content %}
+{% if empty %}
+  {{ empty_state("No air quality data yet", "The database has no readings. An admin can import the cleaned CSV from the Dataset page, or run flask import-data.", url_for('admin.dataset') if current_user.is_admin and has_endpoint('admin.dataset') else none, "Open the dataset page") }}
+{% else %}
+<div data-haze-cat="{{ kpi.avg_category }}" hidden></div>
+
+<div class="kpi-grid">
+  {{ stat("Cities", kpi.cities, count=kpi.cities) }}
+  {{ stat("Daily readings", kpi.records|thousands, kpi.valid_aqi|thousands ~ " with a valid AQI", count=kpi.records) }}
+  <div class="stat-tile card">
+    <p class="stat-label">Average AQI</p>
+    <p class="stat-value" data-count-to="{{ kpi.avg_aqi }}" data-decimals="1">{{ kpi.avg_aqi }}</p>
+    <p class="stat-meta">{{ aqi_chip(kpi.avg_category) }}</p>
+  </div>
+  <div class="stat-tile card">
+    <p class="stat-label">Highest day</p>
+    <p class="stat-value num-tight">{{ kpi.highest.aqi }}</p>
+    <p class="stat-meta">{{ kpi.highest.city }}, {{ kpi.highest.date.strftime('%d %b %Y') }} {{ dq_badge(kpi.highest.city) }}</p>
+  </div>
+  <div class="stat-tile card">
+    <p class="stat-label">Lowest day</p>
+    <p class="stat-value num-tight">{{ kpi.lowest.aqi }}</p>
+    <p class="stat-meta">{{ kpi.lowest.city }}, {{ kpi.lowest.date.strftime('%d %b %Y') }}</p>
+  </div>
+</div>
+
+<div class="grid-2-1">
+  {{ panel_open("India, month by month", "Mean AQI per city. Press play to run 2015 to 2020.") }}
+    {{ chart("indiamap", map_data, 520, "Map of India with each city's monthly mean AQI, coloured by CPCB category, with a timeline from " ~ map_data.frames[0].label ~ " to " ~ map_data.frames[-1].label ~ ".") }}
+  {{ panel_close() }}
+  {{ panel_open("Days by AQI category", "All cities, all years.") }}
+    {% set cat_label %}{% for i in donut["items"] %}{{ i.name }} {{ i.value }} days{{ ', ' if not loop.last }}{% endfor %}{% endset %}
+    {{ chart("donut", donut, 300, "Days per AQI category: " ~ cat_label) }}
+  {{ panel_close() }}
+</div>
+
+<section class="section" aria-labelledby="cities-title">
+  <div class="section-head">
+    <h2 class="section-title" id="cities-title">Cities</h2>
+    <p class="text-2">Ranked by mean AQI. Open a city for its full history.</p>
+  </div>
+  <div class="city-grid">
+    {% for c in cards %}
+    <a class="city-card card card-lift" href="{{ url_for('user.history', city=c.city) }}" style="view-transition-name: city-{{ c.slug }}" data-cat="{{ c.category }}">
+      <div class="city-card-head">
+        <h3 class="city-name">{{ c.city }}</h3>
+        {% if c.supported %}<span class="tag">Forecast</span>{% endif %}
+      </div>
+      <p class="city-mean"><span class="num-display-sm">{{ c.mean }}</span> <span class="text-2">mean AQI</span></p>
+      <p class="city-meta text-2">Last reading {{ c.last_date.strftime('%d %b %Y') }}: <span class="num">{{ c.last_aqi }}</span></p>
+      <div class="city-foot">{{ aqi_chip(c.category) }}{{ dq_badge(c.city) }}</div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

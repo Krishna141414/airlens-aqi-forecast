@@ -1,0 +1,32 @@
+{% extends "layouts/app.html" %}
+{% from "partials/ui.html" import empty_state %}
+{% block title %}Forecast{% endblock %}
+{% block page_title %}Next-day forecast{% endblock %}
+{% block page_sub %}<p class="page-sub text-2">Pick a city and, if you like, a past date to forecast from. The data ends on 1 July 2020, so forecasts are historical, not live.</p>{% endblock %}
+{% block canvas %}<canvas class="smog-canvas" data-smog aria-hidden="true"></canvas>{% endblock %}
+{% block content %}
+{% if not form.city.choices %}
+  {{ empty_state("Forecasts are unavailable", "Model files not found. Run the notebook first, then reload this page.", none, none, "ti-alert-triangle") }}
+{% else %}
+<form class="filter-bar card" method="post" action="{{ url_for('user.predict') }}"
+      hx-post="{{ url_for('user.predict') }}" hx-target="#forecast-result" hx-indicator="#forecast-result" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="field">
+    {{ form.city.label(class="form-label") }}
+    {{ form.city(class="form-select") }}
+  </div>
+  <div class="field">
+    {{ form.origin_date.label(class="form-label") }}
+    {{ form.origin_date(class="form-control", min="2015-01-15", max="2020-07-01", **{"aria-describedby": "origin-hint"}) }}
+    <p class="form-hint" id="origin-hint">Leave empty to use the city's latest reading.</p>
+  </div>
+  <div class="field field-actions">
+    <button type="submit" class="btn btn-primary"><i class="ti ti-wind" aria-hidden="true"></i>Forecast the next day</button>
+  </div>
+</form>
+<div id="forecast-result" class="results" aria-live="polite">
+  {% include "user/_forecast_result.html" %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('dist/predict.js') }}"></script>{% endblock %}

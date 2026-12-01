@@ -1,0 +1,31 @@
+{% extends "layouts/app.html" %}
+{% from "partials/macros.html" import field %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}Profile{% endblock %}
+{% block content %}
+<div class="narrow-stack">
+  <section class="card form-card">
+    <div class="card-body">
+      <dl class="detail-list">
+        <div><dt>Email</dt><dd>{{ current_user.email }}</dd></div>
+        <div><dt>Role</dt><dd>{{ current_user.role }}</dd></div>
+        <div><dt>Member since</dt><dd class="num">{{ current_user.created_at.strftime('%d %b %Y') }}</dd></div>
+        <div><dt>Forecasts made</dt><dd class="num">{{ prediction_count }}</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section class="card form-card">
+    <div class="card-body">
+      <h2 class="panel-title">Your name</h2>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.name, autocomplete="name") }}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <a class="btn btn-ghost" href="{{ url_for('user.change_password') }}">Change password</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% from "partials/macros.html" import aqi_chip, dq_badge with context %}
+{% from "partials/ui.html" import chart, panel_open, panel_close %}
+<div class="skeleton" aria-hidden="true"><div class="skeleton-block skeleton-results"></div></div>
+<div class="skeleton-hide">
+{% if error %}
+  <div class="alert alert-danger inline-error" role="alert"><i class="ti ti-alert-circle" aria-hidden="true"></i><span>{{ error }}</span></div>
+{% elif result %}
+<div class="forecast-layout">
+  <section class="forecast-hero card" data-forecast data-value="{{ result.predicted_aqi }}" data-category="{{ result.category }}" data-haze-cat="{{ result.category }}" aria-labelledby="fc-title">
+    <div class="forecast-hero-text">
+      <h2 class="forecast-city" id="fc-title">{{ result.city }} {{ dq_badge(result.city) }}</h2>
+      <p class="forecast-number"><span class="num-display" data-reveal-number>{{ result.predicted_aqi }}</span></p>
+      <p data-reveal-chip>{{ aqi_chip(result.category) }}</p>
+      <p class="forecast-label">{{ result.label }}. Not live AQI.</p>
+      <p class="model-badge"><i class="ti ti-chart-dots-3" aria-hidden="true"></i>{{ result.model_display }}, best by validation RMSE</p>
+      {% if result.data_quality_note %}<p class="text-2 dq-note">{{ result.data_quality_note }}</p>{% endif %}
+    </div>
+    <div class="forecast-gauge">
+      {{ chart("gauge", {"value": result.predicted_aqi}, 240, "Gauge at " ~ result.predicted_aqi ~ " on a 0 to 500 AQI scale, in the " ~ result.category ~ " band.", reveal=true) }}
+    </div>
+    {% if result.recorded_aqi is not none %}
+    <p class="recorded recorded-row">{{ result.recorded_label }}: <span class="num">{{ result.recorded_aqi|round|int }}</span> {{ aqi_chip(result.recorded_aqi|aqi_category) }}
+      <span class="text-2">(off by <span class="num">{{ (result.predicted_aqi - result.recorded_aqi)|abs|round|int }}</span>)</span></p>
+    {% endif %}
+  </section>
+
+  {{ panel_open("Last 30 days and the forecast", "Solid line: recorded AQI. Dashed: the forecast step from the origin date.") }}
+    {{ chart("forecast", payload, 300, "Recorded AQI for " ~ result.city ~ " over the 30 days to " ~ result.origin_date.strftime('%d %b %Y') ~ ", then the forecast of " ~ result.predicted_aqi ~ " for " ~ result.prediction_date.strftime('%d %b %Y') ~ ".") }}
+  {{ panel_close() }}
+
+  {{ panel_open("Why this number", "The five inputs that moved this forecast most, in AQI points (SHAP values).") }}
+    {% if result.explanations %}
+    <ul class="shap-list">
+      {% for e in result.explanations %}
+      <li class="shap-row">
+        <span class="shap-label">{{ e.label }}{% if e.value is not none %} <span class="text-2 num">({{ e.value }})</span>{% endif %}</span>
+        <span class="shap-bar-track"><span class="shap-bar {{ 'is-up' if e.contribution >= 0 else 'is-down' }}" style="--w: {{ [((e.contribution|abs) / (result.explanations[0].contribution|abs) * 100)|round(1), 2]|max }}%"></span></span>
+        <span class="shap-value num">{{ '%+.1f'|format(e.contribution) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="text-2 small-note">Positive values pushed the forecast up, negative values pulled it down, relative to the model's average forecast.</p>
+    {% else %}
+    <p class="text-2">The best model is linear, so per-feature SHAP values aren't shown.</p>
+    {% endif %}
+  {{ panel_close() }}
+</div>
+{% else %}
+<div class="empty-state empty-state-soft">
+  <i class="ti ti-wind" aria-hidden="true"></i>
+  <p class="text-2">Your forecast appears here. It is saved to <a href="{{ url_for('user.predictions') }}">My forecasts</a>.</p>
+</div>
+{% endif %}
+</div>

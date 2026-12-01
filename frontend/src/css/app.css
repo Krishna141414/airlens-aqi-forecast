@@ -15,6 +15,7 @@
 @import "./tokens.css";
 @import "./layout.css";
 @import "./landing.css";
+@import "./pages.css";
 
 @view-transition { navigation: auto; }
 

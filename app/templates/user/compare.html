@@ -1,0 +1,28 @@
+{% extends "layouts/app.html" %}
+{% from "partials/ui.html" import empty_state %}
+{% block title %}Compare cities{% endblock %}
+{% block page_title %}Compare cities{% endblock %}
+{% block content %}
+{% if empty %}
+  {{ empty_state("No air quality data yet", "Import the dataset to compare cities.") }}
+{% else %}
+<form class="card compare-form" method="get" action="{{ url_for('user.compare') }}"
+      hx-get="{{ url_for('user.compare') }}" hx-target="#compare-results" hx-push-url="true" hx-trigger="change, submit" hx-indicator="#compare-results">
+  <fieldset>
+    <legend class="form-label">Pick two to eight cities</legend>
+    <div class="check-grid">
+      {% for c in cities %}
+      <label class="form-check">
+        <input class="form-check-input" type="checkbox" name="cities" value="{{ c }}"{% if c in chosen %} checked{% endif %}>
+        <span class="form-check-label">{{ c }}{% if dq_notes_local and c in dq_notes_local %} *{% endif %}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <button type="submit" class="btn btn-primary">Compare</button>
+</form>
+<div id="compare-results" class="results">
+  {% include "user/_compare_results.html" %}
+</div>
+{% endif %}
+{% endblock %}

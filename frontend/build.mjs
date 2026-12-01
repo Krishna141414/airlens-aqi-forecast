@@ -11,6 +11,7 @@ const ctx = await esbuild.context({
     main: 'src/js/main.js',
     charts: 'src/js/charts/index.js',
     landing: 'src/js/landing.js',
+    predict: 'src/js/predict.js',
     app: 'src/css/app.css',
   },
   outdir,

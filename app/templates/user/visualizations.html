@@ -1,0 +1,18 @@
+{% extends "layouts/app.html" %}
+{% from "partials/ui.html" import empty_state, city_select %}
+{% block title %}Visualizations{% endblock %}
+{% block page_title %}Visualizations{% endblock %}
+{% block content %}
+{% if empty %}
+  {{ empty_state("No air quality data yet", "Import the dataset to see trends and distributions.") }}
+{% else %}
+<form class="filter-bar card" method="get" action="{{ url_for('user.visualizations') }}"
+      hx-get="{{ url_for('user.visualizations') }}" hx-target="#viz-results" hx-push-url="true" hx-trigger="change, submit" hx-indicator="#viz-results">
+  {{ city_select(cities, city, allow_all=true) }}
+  <div class="field field-actions"><button type="submit" class="btn btn-primary">Update charts</button></div>
+</form>
+<div id="viz-results" class="results">
+  {% include "user/_visualizations_results.html" %}
+</div>
+{% endif %}
+{% endblock %}

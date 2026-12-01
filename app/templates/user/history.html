@@ -1,0 +1,28 @@
+{% extends "layouts/app.html" %}
+{% from "partials/ui.html" import empty_state, city_select %}
+{% block title %}History{% endblock %}
+{% block page_title %}History{% endblock %}
+{% block content %}
+{% if empty %}
+  {{ empty_state("No air quality data yet", "Import the dataset to browse daily history.") }}
+{% else %}
+<form class="filter-bar card" method="get" action="{{ url_for('user.history') }}"
+      hx-get="{{ url_for('user.history') }}" hx-target="#history-results" hx-push-url="true" hx-trigger="change, submit" hx-indicator="#history-results">
+  {{ city_select(cities, city) }}
+  <div class="field">
+    <label class="form-label" for="start">From</label>
+    <input class="form-control" type="date" id="start" name="start" min="{{ lo }}" max="{{ hi }}" value="{{ start or '' }}">
+  </div>
+  <div class="field">
+    <label class="form-label" for="end">To</label>
+    <input class="form-control" type="date" id="end" name="end" min="{{ lo }}" max="{{ hi }}" value="{{ end or '' }}">
+  </div>
+  <div class="field field-actions">
+    <button type="submit" class="btn btn-primary">Show history</button>
+  </div>
+</form>
+<div id="history-results" class="results">
+  {% include "user/_history_results.html" %}
+</div>
+{% endif %}
+{% endblock %}

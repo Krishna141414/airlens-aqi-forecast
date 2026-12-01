@@ -1,0 +1,45 @@
+{% from "partials/macros.html" import aqi_chip, dq_badge with context %}
+{% from "partials/ui.html" import empty_state, pager %}
+{% set args = {"city": city, "start": start or "", "end": end or ""} %}
+<div class="skeleton" aria-hidden="true"><div class="skeleton-block skeleton-results"></div></div>
+<div class="skeleton-hide">
+  {% if error %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endif %}
+  <header class="city-header" style="view-transition-name: city-{{ slug }}" data-haze-cat="{{ stats.avg_category if stats else 'Unavailable' }}">
+    <h2 class="city-header-title">{{ city }}</h2>
+    {{ dq_badge(city) }}
+    {% if dq_note %}<p class="text-2 dq-note">{{ dq_note }}</p>{% endif %}
+  </header>
+  {% if not stats %}
+    {{ empty_state("No readings in this range", "Widen the dates, or clear them to see all of " ~ city ~ "'s history.", url_for('user.history', city=city), "Show all dates", "ti-calendar-off") }}
+  {% else %}
+  <div class="kpi-grid kpi-grid-4">
+    <div class="stat-tile card"><p class="stat-label">Average AQI</p><p class="stat-value">{{ stats.avg if stats.avg is not none else '—' }}</p><p class="stat-meta">{{ aqi_chip(stats.avg_category) }}</p></div>
+    <div class="stat-tile card"><p class="stat-label">Lowest</p><p class="stat-value">{{ stats.min|int if stats.min is not none else '—' }}</p></div>
+    <div class="stat-tile card"><p class="stat-label">Highest</p><p class="stat-value">{{ stats.max|int if stats.max is not none else '—' }}</p></div>
+    <div class="stat-tile card"><p class="stat-label">Days</p><p class="stat-value">{{ stats.rows|thousands }}</p><p class="stat-meta">{{ stats.valid|thousands }} with AQI, {{ stats.first.strftime('%d %b %Y') }} to {{ stats.last.strftime('%d %b %Y') }}</p></div>
+  </div>
+  <div class="table-head">
+    <h3 class="panel-title">Daily readings</h3>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('user.history_csv', **args) }}"><i class="ti ti-download" aria-hidden="true"></i>Download CSV</a>
+  </div>
+  <div class="table-wrap card">
+    <table class="table table-vcenter data-table">
+      <caption class="visually-hidden">Daily AQI and pollutants for {{ city }}, newest first. Pollutants in µg/m³ (CO in mg/m³).</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col" class="num-col">AQI</th><th scope="col">Category</th><th scope="col" class="num-col">PM2.5</th><th scope="col" class="num-col">PM10</th><th scope="col" class="num-col">NO₂</th><th scope="col" class="num-col">SO₂</th><th scope="col" class="num-col">CO</th><th scope="col" class="num-col">O₃</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="num">{{ r.Date.strftime('%Y-%m-%d') }}</td>
+          <td class="num-col">{{ r.AQI|int if r.AQI == r.AQI else '—' }}</td>
+          <td>{{ aqi_chip(r.AQI_Category) }}</td>
+          {% for p in ["PM2.5", "PM10", "NO2", "SO2", "CO", "O3"] %}
+          <td class="num-col">{{ '%.1f'|format(r[p]) if r[p] == r[p] else '—' }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager(pg, 'user.history', '#history-results', args) }}
+  {% endif %}
+</div>

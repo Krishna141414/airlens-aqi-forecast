@@ -1,0 +1,49 @@
+{% from "partials/macros.html" import dq_badge with context %}
+{% from "partials/ui.html" import chart, panel_open, panel_close %}
+{% set scope = city or "all cities" %}
+<div class="skeleton" aria-hidden="true"><div class="skeleton-block skeleton-results"></div></div>
+<div class="skeleton-hide viz-grid">
+  {% if city %}
+  <div class="viz-scope">{{ dq_badge(city) }}{% if dq_note %}<p class="text-2 dq-note">{{ dq_note }}</p>{% endif %}</div>
+  {% endif %}
+
+  <div class="span-2">
+    {{ panel_open("Daily AQI", "Mean across " ~ scope ~ ". Drag the slider or scroll on the chart to zoom.") }}
+      {{ chart("timeseries", daily, 340, "Daily AQI line for " ~ scope ~ ", 2015 to 2020.") }}
+    {{ panel_close() }}
+  </div>
+
+  {{ panel_open("Monthly trend", "Mean AQI per calendar month, " ~ scope ~ ".") }}
+    {{ chart("timeseries", monthly, 280, "Monthly mean AQI for " ~ scope ~ ".") }}
+  {{ panel_close() }}
+
+  {{ panel_open("Yearly average", "2020 covers January to 1 July only.") }}
+    {{ chart("bars", yearly, 280, "Mean AQI by year: " ~ (yearly["items"]|map(attribute='label')|join(', '))) }}
+  {{ panel_close() }}
+
+  {{ panel_open("Month of year", "Mean AQI for each calendar month across all years.") }}
+    {{ chart("bars", month_of_year, 280, "Mean AQI by calendar month.") }}
+  {{ panel_close() }}
+
+  {{ panel_open("Seasons", "IMD seasons: winter Dec–Feb, summer Mar–May, monsoon Jun–Sep, post-monsoon Oct–Nov.") }}
+    {{ chart("bars", seasonal, 280, "Mean AQI by season.") }}
+  {{ panel_close() }}
+
+  {{ panel_open("AQI distribution", "Days per 25-point AQI bin, coloured by CPCB category.") }}
+    {{ chart("bars", distribution, 280, "Histogram of daily AQI for " ~ scope ~ ".") }}
+  {{ panel_close() }}
+
+  {{ panel_open("Pollutant levels", "Mean concentration: µg/m³, CO in mg/m³.") }}
+    {{ chart("bars", pollutants, 280, "Mean pollutant concentrations for " ~ scope ~ ".") }}
+  {{ panel_close() }}
+
+  {{ panel_open("Days by category", "Share of days in each CPCB band.") }}
+    {{ chart("donut", categories, 280, "Days per AQI category for " ~ scope ~ ".") }}
+  {{ panel_close() }}
+
+  <div class="span-2">
+    {{ panel_open("Every day in " ~ cal_city, "One square per day, " ~ calendar.years[0] ~ " to " ~ calendar.years[-1] ~ ". Grey means no reading." ~ ("" if city else " Pick a city above to change it.")) }}
+      {{ chart("calendar", calendar, 400, "Calendar heatmap of daily AQI for " ~ cal_city ~ ".") }}
+    {{ panel_close() }}
+  </div>
+</div>

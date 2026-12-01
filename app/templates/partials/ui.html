@@ -1,0 +1,68 @@
+{# App-screen building blocks: charts, panels, empty states, pagination. #}
+
+{% macro chart(type, data, height=320, label='', reveal=false) -%}
+<div class="chart" data-chart="{{ type }}" style="height: {{ height }}px" role="img" aria-label="{{ label }}"{% if reveal %} data-reveal="true"{% endif %}>
+  <script type="application/json">{{ data|tojson }}</script>
+  <div class="chart-skeleton skeleton-block" aria-hidden="true"></div>
+</div>
+{%- endmacro %}
+
+{% macro panel_open(title, sub=none, id=none) -%}
+<section class="panel card"{% if id %} id="{{ id }}"{% endif %}>
+  <div class="panel-head">
+    <h2 class="panel-title">{{ title }}</h2>
+    {% if sub %}<p class="panel-sub text-2">{{ sub }}</p>{% endif %}
+  </div>
+  <div class="panel-body">
+{%- endmacro %}
+
+{% macro panel_close() -%}
+  </div>
+</section>
+{%- endmacro %}
+
+{% macro empty_state(title, text, action_url=none, action_label=none, icon='ti-database-off') -%}
+<div class="empty-state">
+  <i class="ti {{ icon }}" aria-hidden="true"></i>
+  <h2 class="empty-title">{{ title }}</h2>
+  <p class="text-2">{{ text }}</p>
+  {% if action_url %}<a class="btn btn-primary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro pager(pg, endpoint, target, args) -%}
+{% if pg.pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  <span class="text-2 num">{{ pg.start + 1 }}–{{ pg.end }} of {{ pg.total|thousands }}</span>
+  <div class="pager-links">
+    {% set prev_args = dict(args, page=pg.page - 1) %}
+    {% set next_args = dict(args, page=pg.page + 1) %}
+    {% if pg.page > 1 %}
+    <a class="btn btn-ghost btn-sm" href="{{ url_for(endpoint, **prev_args) }}" hx-get="{{ url_for(endpoint, **prev_args) }}" hx-target="{{ target }}" hx-push-url="true">Previous</a>
+    {% else %}<span class="btn btn-ghost btn-sm disabled" aria-disabled="true">Previous</span>{% endif %}
+    <span class="num pager-page">Page {{ pg.page }} of {{ pg.pages }}</span>
+    {% if pg.page < pg.pages %}
+    <a class="btn btn-ghost btn-sm" href="{{ url_for(endpoint, **next_args) }}" hx-get="{{ url_for(endpoint, **next_args) }}" hx-target="{{ target }}" hx-push-url="true">Next</a>
+    {% else %}<span class="btn btn-ghost btn-sm disabled" aria-disabled="true">Next</span>{% endif %}
+  </div>
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro stat(label, value, meta=none, count=none, decimals=0) -%}
+<div class="stat-tile card">
+  <p class="stat-label">{{ label }}</p>
+  <p class="stat-value"{% if count is not none %} data-count-to="{{ count }}" data-decimals="{{ decimals }}"{% endif %}>{{ value }}</p>
+  {% if meta %}<p class="stat-meta">{{ meta }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro city_select(cities, selected, name='city', label='City', allow_all=false, id='city') -%}
+<div class="field">
+  <label class="form-label" for="{{ id }}">{{ label }}</label>
+  <select class="form-select" id="{{ id }}" name="{{ name }}">
+    {% if allow_all %}<option value=""{% if not selected %} selected{% endif %}>All cities</option>{% endif %}
+    {% for c in cities %}<option value="{{ c }}"{% if c == selected %} selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+</div>
+{%- endmacro %}

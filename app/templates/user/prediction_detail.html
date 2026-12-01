@@ -1,0 +1,19 @@
+{% extends "layouts/app.html" %}
+{% from "partials/macros.html" import aqi_chip, dq_badge with context %}
+{% block title %}Forecast {{ p.id }}{% endblock %}
+{% block page_title %}{{ p.city }}, {{ p.prediction_date.strftime('%d %b %Y') }}{% endblock %}
+{% block page_actions %}<a class="btn btn-ghost" href="{{ url_for('admin.predictions') if current_user.is_admin and has_endpoint('admin.predictions') else url_for('user.predictions') }}">Back to the list</a>{% endblock %}
+{% block content %}
+<section class="card detail-card" data-haze-cat="{{ p.predicted_category }}">
+  <p class="forecast-number"><span class="num-display">{{ p.predicted_aqi }}</span> {{ aqi_chip(p.predicted_category) }} {{ dq_badge(p.city) }}</p>
+  <p class="forecast-label">Forecast for {{ p.prediction_date.strftime('%d %b %Y') }}, based on data up to {{ p.forecast_origin_date.strftime('%d %b %Y') }}. Not live AQI.</p>
+  <dl class="detail-list">
+    <div><dt>Model</dt><dd>{{ p.model.display_name }}</dd></div>
+    <div><dt>Made</dt><dd class="num">{{ p.created_at.strftime('%d %b %Y, %H:%M') }} UTC</dd></div>
+    {% if current_user.is_admin %}<div><dt>User</dt><dd>{{ p.user.name }} ({{ p.user.email }})</dd></div>{% endif %}
+    <div><dt>Recorded value — not used by the model</dt>
+      <dd>{% if p.recorded_aqi is not none %}<span class="num">{{ p.recorded_aqi|round|int }}</span> {{ aqi_chip(recorded_category) }} <span class="text-2">(off by <span class="num">{{ (p.predicted_aqi - p.recorded_aqi)|abs|round|int }}</span>)</span>{% else %}<span class="text-2">No recorded AQI for that day in the dataset.</span>{% endif %}</dd>
+    </div>
+  </dl>
+</section>
+{% endblock %}
