@@ -33,7 +33,7 @@
 {% macro pager(pg, endpoint, target, args) -%}
 {% if pg.pages > 1 %}
 <nav class="pager" aria-label="Pages">
-  <span class="text-2 num">{{ pg.start + 1 }}–{{ pg.end }} of {{ pg.total|thousands }}</span>
+  <span class="text-2 num">{{ pg.start + 1 }} to {{ pg.end }} of {{ pg.total|thousands }}</span>
   <div class="pager-links">
     {% set prev_args = dict(args, page=pg.page - 1) %}
     {% set next_args = dict(args, page=pg.page + 1) %}

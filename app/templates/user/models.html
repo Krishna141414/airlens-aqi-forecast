@@ -9,9 +9,8 @@
 {% else %}
 <section class="best-panel card" aria-labelledby="best-title">
   <div>
-    <p class="label">Best model, chosen by {{ selection }}</p>
     <h2 class="best-name" id="best-title">{{ best.display }}</h2>
-    <p class="text-2">On 2020 test data it is off by <span class="num">{{ '%.1f'|format(best.test.MAE) }}</span> AQI points on an average day (RMSE <span class="num">{{ '%.1f'|format(best.test.RMSE) }}</span>). Repeating today's value is off by <span class="num">{{ '%.1f'|format(baseline.test.MAE) }}</span> (RMSE <span class="num">{{ '%.1f'|format(baseline.test.RMSE) }}</span>).</p>
+    <p class="text-2">The best model, chosen by {{ selection }}. On 2020 test data it is off by <span class="num">{{ '%.1f'|format(best.test.MAE) }}</span> AQI points on an average day (RMSE <span class="num">{{ '%.1f'|format(best.test.RMSE) }}</span>). Repeating today's value is off by <span class="num">{{ '%.1f'|format(baseline.test.MAE) }}</span> (RMSE <span class="num">{{ '%.1f'|format(baseline.test.RMSE) }}</span>).</p>
   </div>
   <dl class="detail-list detail-list-compact">
     {% for k, v in best.params.items() %}<div><dt class="mono">{{ k }}</dt><dd class="num">{{ v }}</dd></div>{% endfor %}

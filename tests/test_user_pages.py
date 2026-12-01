@@ -99,7 +99,7 @@ def test_my_forecasts_only_mine_detail_and_csv(signed_in, with_data, client, mak
 
 def test_models_page_shows_baseline_and_best(signed_in, with_data):
     html = signed_in.get("/models").get_data(as_text=True)
-    assert "Persistence (tomorrow = today)" in html and "Best model, chosen by lowest validation RMSE" in html
+    assert "Persistence (tomorrow = today)" in html and "The best model, chosen by lowest validation RMSE" in html
     assert "COVID-19 lockdown" in html
 
 
