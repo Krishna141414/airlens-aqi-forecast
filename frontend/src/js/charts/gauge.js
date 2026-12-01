@@ -25,7 +25,7 @@ registerChart('gauge', (chart, data, el, ctx) => {
       anchor: { show: true, size: 12, itemStyle: { color: t.text, borderColor: t.surface, borderWidth: 2 } },
       axisTick: { distance: -14, length: 4, lineStyle: { color: t.surface, width: 1 } },
       splitLine: { distance: -14, length: 14, lineStyle: { color: t.surface, width: 2 } },
-      axisLabel: { distance: 20, color: t.text2, fontFamily: t.fontMono, fontSize: 11 },
+      axisLabel: { distance: 20, color: t.text2, fontFamily: t.fontMono, fontSize: 11, formatter: (v) => (v === MAX && data.value > MAX ? `${MAX}+` : String(v)) },
       title: { show: false },
       detail: { show: false },
       data: [{ value: start }],

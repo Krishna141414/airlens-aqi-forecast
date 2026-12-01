@@ -63,6 +63,7 @@ async function mountOne(el) {
     const ctx = { t: tokens(), aqi: aqiConfig(), reduced: reducedMotion(), echarts };
     await mount(chart, data, el, ctx);
     el.dataset.chartReady = 'true';
+    el.chart = chart; // lets checks and the reveal read the live option
     el.dispatchEvent(new CustomEvent('chart:ready', { bubbles: true, detail: { chart } }));
   } catch (err) {
     showError(el, err.message || String(err));

@@ -33,6 +33,9 @@ def create_app(config_object=None) -> Flask:
     app.register_blueprint(admin_bp, url_prefix="/admin")
     init_cli(app)
 
+    from .errors import init_errors
+
+    init_errors(app)
     _register_template_helpers(app)
 
     with app.app_context():

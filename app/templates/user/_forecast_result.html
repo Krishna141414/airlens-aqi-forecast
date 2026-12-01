@@ -16,7 +16,12 @@
       {% if result.data_quality_note %}<p class="text-2 dq-note">{{ result.data_quality_note }}</p>{% endif %}
     </div>
     <div class="forecast-gauge">
+      {% if result.predicted_aqi > 500 %}
+      {{ chart("gauge", {"value": result.predicted_aqi}, 240, "Gauge pinned at its 500 maximum. The forecast is " ~ result.predicted_aqi ~ ", beyond the CPCB scale.", reveal=true) }}
+      <p class="gauge-note text-2">The needle stops at 500; the forecast is <span class="num">{{ result.predicted_aqi }}</span>, beyond the CPCB scale.</p>
+      {% else %}
       {{ chart("gauge", {"value": result.predicted_aqi}, 240, "Gauge at " ~ result.predicted_aqi ~ " on a 0 to 500 AQI scale, in the " ~ result.category ~ " band.", reveal=true) }}
+      {% endif %}
     </div>
     {% if result.recorded_aqi is not none %}
     <p class="recorded recorded-row">{{ result.recorded_label }}: <span class="num">{{ result.recorded_aqi|round|int }}</span> {{ aqi_chip(result.recorded_aqi|aqi_category) }}
