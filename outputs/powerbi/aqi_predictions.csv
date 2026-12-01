@@ -1,1 +1,5 @@
 prediction_id,city,forecast_origin_date,prediction_date,predicted_aqi,predicted_category,recorded_aqi,model,user_id,created_at
+1,Delhi,2019-11-01,2019-11-02,507,Beyond scale (>500),473.0,Random Forest,2,2026-12-01 10:03:47
+2,Delhi,2019-11-01,2019-11-02,507,Beyond scale (>500),473.0,Random Forest,2,2026-12-01 10:04:17
+3,Delhi,2019-11-01,2019-11-02,507,Beyond scale (>500),473.0,Random Forest,2,2026-12-01 10:04:45
+4,Delhi,2019-11-01,2019-11-02,507,Beyond scale (>500),473.0,Random Forest,2,2026-12-01 10:06:33
