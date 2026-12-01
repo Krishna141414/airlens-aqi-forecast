@@ -105,7 +105,7 @@ main:focus { outline: none; }
   border-right: 1px solid var(--border);
   --tblr-navbar-active-border-color: var(--accent);
 }
-.app-sidebar .navbar-brand { padding-block: var(--space-5); }
+.navbar-vertical.app-sidebar .navbar-brand { padding-block: var(--space-5); justify-content: flex-start; gap: var(--space-2); margin-inline: var(--space-4); width: auto; }
 .app-sidebar .nav-link {
   color: var(--text-2);
   border-radius: var(--radius-sm);
@@ -139,8 +139,8 @@ main:focus { outline: none; }
 .dropdown-menu { background: var(--surface-2); }
 
 .page-body { padding-block: var(--space-6) var(--space-8); }
-.page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
-.page-header .page-title { margin: 0; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
+.page-head .page-title { margin: 0; display: block; }
 .page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 /* ---------- Banners and toasts ---------- */

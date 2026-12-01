@@ -37,7 +37,7 @@
   {{ panel_close() }}
   {{ panel_open("Days by AQI category", "All cities, all years.") }}
     {% set cat_label %}{% for i in donut["items"] %}{{ i.name }} {{ i.value }} days{{ ', ' if not loop.last }}{% endfor %}{% endset %}
-    {{ chart("donut", donut, 300, "Days per AQI category: " ~ cat_label) }}
+    {{ chart("donut", donut, 420,"Days per AQI category: " ~ cat_label) }}
   {{ panel_close() }}
 </div>
 

@@ -8,14 +8,14 @@ registerChart('donut', (chart, data, el, ctx) => {
   chart.setOption({
     ...anim(ctx),
     tooltip: { trigger: 'item', formatter: (p) => `${p.name}<br>${nf(0).format(p.value)} days (${p.percent}%)` },
-    legend: { orient: 'vertical', right: 0, top: 'middle', itemGap: 8, formatter: (name) => {
+    legend: { orient: 'horizontal', left: 'center', bottom: 0, itemGap: 12, itemWidth: 10, itemHeight: 10, formatter: (name) => {
       const d = data.items.find((x) => x.name === name);
       return `${name}  ${d ? ((d.value / total) * 100).toFixed(1) : 0}%`;
     } },
     series: [{
       type: 'pie',
-      radius: ['58%', '82%'],
-      center: ['32%', '50%'],
+      radius: ['46%', '66%'],
+      center: ['50%', '38%'],
       avoidLabelOverlap: true,
       label: { show: true, position: 'center', formatter: () => `${nf(0).format(total)}\ndays`, color: t.text, fontFamily: t.fontMono, fontSize: 14, lineHeight: 20 },
       labelLine: { show: false },

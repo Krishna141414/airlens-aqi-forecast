@@ -28,7 +28,7 @@ registerChart('forecast', (chart, data, el, ctx) => {
         markLine: {
           silent: true,
           symbol: 'none',
-          label: { formatter: 'Forecast origin', color: t.text2, fontSize: 11, position: 'insideEndTop' },
+          label: { formatter: 'Forecast origin', color: t.text2, fontSize: 11, position: 'end', distance: 4 },
           lineStyle: { color: t.border, type: 'solid', width: 1 },
           data: [{ xAxis: data.origin }],
         },

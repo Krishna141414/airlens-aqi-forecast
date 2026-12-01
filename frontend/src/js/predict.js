@@ -7,6 +7,8 @@ import { setHaze } from './main.js';
 import { createSmog } from './smog.js';
 
 gsap.registerPlugin(ScrambleTextPlugin);
+// Wall-clock timing: on a slow frame the reveal jumps ahead instead of stretching out.
+gsap.ticker.lagSmoothing(0);
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.querySelector('[data-smog]');
@@ -24,19 +26,36 @@ function reveal(scope) {
   const num = card.querySelector('[data-reveal-number]');
   const chip = card.querySelector('[data-reveal-chip]');
   const gauge = card.querySelector('[data-chart="gauge"]');
-  const tl = gsap.timeline();
-  if (chip) tl.set(chip, { opacity: 0, y: 6 }, 0);
-  if (num) tl.to(num, { duration: 0.6, scrambleText: { text: num.textContent, chars: '0123456789', speed: 0.6, revealDelay: 0.15 } }, 0);
+  const SCRAMBLE = 0.6;
+  const started = performance.now();
+  // The forecast value is the source of truth: the animation always ends on it, however slow the device.
+  const finalText = String(value);
+  if (chip) gsap.set(chip, { opacity: 0, y: 6 });
+  if (num) {
+    gsap.to(num, {
+      duration: SCRAMBLE,
+      scrambleText: { text: finalText, chars: '0123456789', revealDelay: 0.2, tweenLength: false },
+      onComplete: () => { num.textContent = finalText; },
+      onInterrupt: () => { num.textContent = finalText; },
+    });
+  }
 
-  const sweep = () => {
-    if (!gauge?.gaugeSet) return;
-    const needle = { v: 0 };
-    tl.to(needle, { v: value, duration: 0.9, ease: 'power3.out', onUpdate: () => gauge.gaugeSet(needle.v) }, 0.6);
-    if (chip) tl.to(chip, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 1.35);
-  };
-  if (gauge?.dataset.chartReady === 'true') sweep();
-  else if (gauge) gauge.addEventListener('chart:ready', sweep, { once: true });
-  else if (chip) tl.to(chip, { opacity: 1, y: 0, duration: 0.3 }, 0.6);
+  // Build the sweep only once the gauge exists: tweens added to a finished timeline never play.
+  const gaugeReady = !gauge || gauge.dataset.chartReady === 'true'
+    ? Promise.resolve()
+    : new Promise((resolve) => {
+      gauge.addEventListener('chart:ready', resolve, { once: true });
+      setTimeout(resolve, 1500); // chart failed or slow: still show the chip
+    });
+  gaugeReady.then(() => {
+    const elapsed = (performance.now() - started) / 1000;
+    const tl = gsap.timeline({ delay: Math.max(0, SCRAMBLE - elapsed) });
+    if (gauge?.gaugeSet) {
+      const needle = { v: 0 };
+      tl.to(needle, { v: value, duration: 0.9, ease: 'power3.out', onUpdate: () => gauge.gaugeSet(needle.v) });
+    }
+    if (chip) tl.to(chip, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, gauge?.gaugeSet ? '-=0.15' : 0);
+  });
 }
 
 reveal(document);

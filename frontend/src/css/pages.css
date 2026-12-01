@@ -43,8 +43,8 @@
 .city-card { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-5); color: var(--text); text-decoration: none; }
 .city-card:hover { color: var(--text); text-decoration: none; }
 .city-card p { margin: 0; }
-.city-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.city-name { font-size: var(--fs-md); font-weight: 600; margin: 0; }
+.city-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.city-name { font-size: var(--fs-md); font-weight: 600; margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .city-mean { display: flex; align-items: baseline; gap: var(--space-2); }
 .city-meta { font-size: var(--fs-sm); }
 .city-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
@@ -57,7 +57,7 @@
 .city-header .dq-note { flex-basis: 100%; }
 
 /* ---------- Filters ---------- */
-.filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-5); }
+.filter-bar { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-5); }
 .field { display: grid; gap: var(--space-1); min-width: min(100%, 12rem); flex: 1 1 12rem; }
 .field .form-label { margin: 0; }
 .field-actions { flex: 0 0 auto; min-width: 0; }
