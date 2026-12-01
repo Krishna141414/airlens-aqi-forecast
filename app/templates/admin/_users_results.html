@@ -1,0 +1,35 @@
+{% from "partials/ui.html" import empty_state, pager %}
+<div class="skeleton" aria-hidden="true"><div class="skeleton-block skeleton-results"></div></div>
+<div class="skeleton-hide">
+{% if not rows %}
+  {{ empty_state("No users match", "Try part of a name or email, or clear the filters.", url_for('admin.users'), "Clear filters", "ti-user-search") }}
+{% else %}
+  <div class="table-wrap card">
+    <table class="table table-vcenter data-table">
+      <caption class="visually-hidden">User accounts, newest first.</caption>
+      <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col" class="num-col">Forecasts</th><th scope="col">Joined</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+      <tbody>
+        {% for u in rows %}
+        <tr>
+          <td>{{ u.name }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.role }}</td>
+          <td class="num-col">{{ counts.get(u.id, 0) }}</td>
+          <td class="num">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+          <td>{% if u.active %}Active{% else %}<span class="status-missing">Deactivated</span>{% endif %}</td>
+          <td>
+            {% if u.id != current_user.id %}
+            <form method="post" action="{{ url_for('admin.toggle_user', uid=u.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-ghost btn-sm">{{ 'Deactivate' if u.active else 'Activate' }}</button>
+            </form>
+            {% else %}<span class="text-2">You</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager(pg, 'admin.users', '#users-results', {"q": q, "status": status}) }}
+{% endif %}
+</div>

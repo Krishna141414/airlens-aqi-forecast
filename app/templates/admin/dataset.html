@@ -1,0 +1,56 @@
+{% extends "layouts/app.html" %}
+{% from "partials/macros.html" import aqi_chip, dq_badge with context %}
+{% from "partials/ui.html" import panel_open, panel_close, empty_state, stat, city_select %}
+{% block title %}Dataset{% endblock %}
+{% block page_title %}Dataset{% endblock %}
+{% block content %}
+{{ panel_open("Import a CSV", "Columns: City, Date, PM2.5, PM10, NO, NO2, NOx, NH3, CO, SO2, O3, Benzene, Toluene, Xylene, AQI. Rows are cleaned the same way as in the notebook, and existing (city, date) rows are updated, so importing the same file twice is safe.") }}
+  <form class="upload-form" method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="field">
+      {{ form.file.label(class="form-label") }}
+      {{ form.file(class="form-control" ~ (" is-invalid" if form.file.errors else ""), accept=".csv") }}
+      {% for e in form.file.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="field field-actions"><button type="submit" class="btn btn-primary"><i class="ti ti-upload" aria-hidden="true"></i>Import</button></div>
+  </form>
+{{ panel_close() }}
+
+{% if empty %}
+  {{ empty_state("The database is empty", "Import data/processed/cleaned_air_quality.csv above, or run flask import-data.") }}
+{% else %}
+<div class="kpi-grid">
+  {{ stat("Records", summary.records|thousands) }}
+  {{ stat("Cities", summary.cities) }}
+  {{ stat("Date range", summary.first.strftime('%b %Y') ~ " to " ~ summary.last.strftime('%b %Y')) }}
+  {{ stat("Days without AQI", summary.missing_aqi|thousands, "Kept as missing, never filled with 0") }}
+  {{ stat("Outlier flags", summary.outliers|thousands, "Above the city's 99.9th percentile; kept") }}
+</div>
+
+{{ panel_open("Cities", "Every city in the database, highest mean AQI first.") }}
+  <div class="table-wrap">
+    <table class="table table-vcenter data-table">
+      <caption class="visually-hidden">Records, date range and mean AQI per city.</caption>
+      <thead><tr><th scope="col">City</th><th scope="col" class="num-col">Records</th><th scope="col" class="num-col">With AQI</th><th scope="col">First</th><th scope="col">Last</th><th scope="col" class="num-col">Mean AQI</th><th scope="col">Category</th></tr></thead>
+      <tbody>
+        {% for r in city_rows %}
+        <tr><td>{{ r.city }} {{ dq_badge(r.city) }}</td><td class="num-col">{{ r.records|thousands }}</td><td class="num-col">{{ r.valid|thousands }}</td><td class="num">{{ r.first }}</td><td class="num">{{ r.last }}</td><td class="num-col">{{ r.avg if r.avg is not none else '—' }}</td><td>{{ aqi_chip(r.category) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{{ panel_close() }}
+
+<section class="section" aria-labelledby="records-title">
+  <div class="section-head"><h2 class="section-title" id="records-title">Records</h2></div>
+  <form class="filter-bar card" method="get" action="{{ url_for('admin.dataset') }}"
+        hx-get="{{ url_for('admin.dataset') }}" hx-target="#records-results" hx-push-url="true" hx-trigger="change, submit" hx-indicator="#records-results">
+    {{ city_select(cities, city) }}
+    <div class="field"><label class="form-label" for="start">From</label><input class="form-control" type="date" id="start" name="start" min="{{ lo }}" max="{{ hi }}" value="{{ start or '' }}"></div>
+    <div class="field"><label class="form-label" for="end">To</label><input class="form-control" type="date" id="end" name="end" min="{{ lo }}" max="{{ hi }}" value="{{ end or '' }}"></div>
+    <div class="field field-actions"><button type="submit" class="btn btn-primary">Search</button></div>
+  </form>
+  <div id="records-results" class="results">{% include "admin/_records_results.html" %}</div>
+</section>
+{% endif %}
+{% endblock %}

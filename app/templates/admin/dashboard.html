@@ -1,4 +1,38 @@
 {% extends "layouts/app.html" %}
+{% from "partials/macros.html" import aqi_chip %}
+{% from "partials/ui.html" import stat, panel_open, panel_close %}
 {% block title %}Admin overview{% endblock %}
 {% block page_title %}Overview{% endblock %}
-{% block content %}{# Built in Group C. #}{% endblock %}
+{% block content %}
+<div class="kpi-grid">
+  {{ stat("Users", counts.users, (inactive ~ " deactivated") if inactive else none, count=counts.users) }}
+  {{ stat("Cities", counts.cities, count=counts.cities) }}
+  {{ stat("Records", counts.records|thousands, count=counts.records) }}
+  {{ stat("Models available", counts.models ~ " of 3") }}
+  {{ stat("Forecasts made", counts.predictions|thousands, count=counts.predictions) }}
+</div>
+<div class="viz-grid">
+  {{ panel_open("Latest forecasts", none) }}
+    {% if recent %}
+    <div class="table-wrap">
+      <table class="table table-vcenter data-table">
+        <caption class="visually-hidden">The six most recent forecasts.</caption>
+        <thead><tr><th scope="col">User</th><th scope="col">City</th><th scope="col">Forecast for</th><th scope="col" class="num-col">AQI</th><th scope="col">Category</th></tr></thead>
+        <tbody>{% for p in recent %}<tr><td>{{ p.user.name }}</td><td>{{ p.city }}</td><td class="num"><a href="{{ url_for('user.prediction_detail', pid=p.id) }}">{{ p.prediction_date.strftime('%Y-%m-%d') }}</a></td><td class="num-col">{{ p.predicted_aqi }}</td><td>{{ aqi_chip(p.predicted_category) }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.predictions') }}">All forecasts</a>
+    {% else %}<p class="text-2">No forecasts yet.</p>{% endif %}
+  {{ panel_close() }}
+  {{ panel_open("Newest accounts", none) }}
+    <div class="table-wrap">
+      <table class="table table-vcenter data-table">
+        <caption class="visually-hidden">The six newest accounts.</caption>
+        <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Joined</th></tr></thead>
+        <tbody>{% for u in new_users %}<tr><td>{{ u.name }}</td><td>{{ u.role }}</td><td>{{ 'Active' if u.active else 'Deactivated' }}</td><td class="num">{{ u.created_at.strftime('%Y-%m-%d') }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.users') }}">Manage users</a>
+  {{ panel_close() }}
+</div>
+{% endblock %}

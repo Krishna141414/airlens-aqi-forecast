@@ -1,0 +1,19 @@
+{% extends "layouts/app.html" %}
+{% block title %}Users{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block content %}
+<form class="filter-bar card" method="get" action="{{ url_for('admin.users') }}" role="search"
+      hx-get="{{ url_for('admin.users') }}" hx-target="#users-results" hx-push-url="true" hx-trigger="input changed delay:300ms from:#q, change, submit" hx-indicator="#users-results">
+  <div class="field"><label class="form-label" for="q">Name or email</label><input class="form-control" type="search" id="q" name="q" value="{{ q }}" autocomplete="off"></div>
+  <div class="field">
+    <label class="form-label" for="status">Status</label>
+    <select class="form-select" id="status" name="status">
+      <option value=""{% if not status %} selected{% endif %}>Everyone</option>
+      <option value="active"{% if status == 'active' %} selected{% endif %}>Active</option>
+      <option value="inactive"{% if status == 'inactive' %} selected{% endif %}>Deactivated</option>
+    </select>
+  </div>
+  <div class="field field-actions"><button type="submit" class="btn btn-primary">Search</button></div>
+</form>
+<div id="users-results" class="results">{% include "admin/_users_results.html" %}</div>
+{% endblock %}

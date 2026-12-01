@@ -1,0 +1,25 @@
+{% from "partials/macros.html" import aqi_chip %}
+{% from "partials/ui.html" import empty_state, pager %}
+<div class="skeleton" aria-hidden="true"><div class="skeleton-block skeleton-results"></div></div>
+<div class="skeleton-hide">
+{% if not rows %}
+  {% if who or city or start or end %}
+    {{ empty_state("No forecasts match", "Clear the filters to see every forecast.", url_for('admin.predictions'), "Clear filters", "ti-filter-off") }}
+  {% else %}
+    {{ empty_state("No forecasts yet", "Forecasts appear here as soon as any user makes one.", none, none, "ti-wind") }}
+  {% endif %}
+{% else %}
+  <div class="table-wrap card">
+    <table class="table table-vcenter data-table">
+      <caption class="visually-hidden">All forecasts, newest first.</caption>
+      <thead><tr><th scope="col">User</th><th scope="col">City</th><th scope="col">Forecast for</th><th scope="col">Data up to</th><th scope="col" class="num-col">Forecast</th><th scope="col">Category</th><th scope="col" class="num-col">Recorded</th><th scope="col">Made</th><th scope="col"><span class="visually-hidden">Details</span></th></tr></thead>
+      <tbody>
+        {% for p in rows %}
+        <tr><td>{{ p.user.name }}<br><span class="text-2">{{ p.user.email }}</span></td><td>{{ p.city }}</td><td class="num">{{ p.prediction_date.strftime('%Y-%m-%d') }}</td><td class="num">{{ p.forecast_origin_date.strftime('%Y-%m-%d') }}</td><td class="num-col">{{ p.predicted_aqi }}</td><td>{{ aqi_chip(p.predicted_category) }}</td><td class="num-col">{{ p.recorded_aqi|round|int if p.recorded_aqi is not none else '—' }}</td><td class="num">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td><a href="{{ url_for('user.prediction_detail', pid=p.id) }}">Details</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager(pg, 'admin.predictions', '#apred-results', {"user": who, "city": city or "", "start": start or "", "end": end or ""}) }}
+{% endif %}
+</div>

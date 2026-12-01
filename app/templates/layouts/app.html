@@ -16,6 +16,7 @@
   ("admin.models", "Models", "ti-chart-dots-3"),
   ("admin.predictions", "Forecasts", "ti-list-details"),
   ("admin.reports", "Reports", "ti-file-analytics"),
+  ("user.change_password", "Change password", "ti-key"),
 ] %}
 {% set nav = admin_nav if current_user.is_admin else user_nav %}
 {% block body_class %}app-shell{% endblock %}

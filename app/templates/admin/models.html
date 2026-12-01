@@ -1,0 +1,59 @@
+{% extends "layouts/app.html" %}
+{% from "partials/ui.html" import chart, panel_open, panel_close, empty_state %}
+{% block title %}Models{% endblock %}
+{% block page_title %}Models{% endblock %}
+{% block page_actions %}
+<form method="post" action="{{ url_for('admin.refresh_models') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn btn-ghost"><i class="ti ti-refresh" aria-hidden="true"></i>Re-check model files</button>
+</form>
+{% endblock %}
+{% block content %}
+{% if files %}
+<div class="alert alert-warning" role="alert">Missing in <code>artifacts/</code>: {{ files|join(', ') }}. Run the notebook, then re-check.</div>
+{% endif %}
+{% if missing %}
+  {{ empty_state("Model files not found", "Run the notebook first; it writes artifacts/metrics.json, feature_info.json and the three model files.", none, none, "ti-alert-triangle") }}
+{% else %}
+<div class="table-wrap card">
+  <table class="table table-vcenter data-table">
+    <caption class="visually-hidden">Registered models with file status and metrics.</caption>
+    <thead><tr><th scope="col">Model</th><th scope="col">File</th><th scope="col">Status</th><th scope="col" class="num-col">Val RMSE</th><th scope="col" class="num-col">Test MAE</th><th scope="col" class="num-col">Test RMSE</th><th scope="col" class="num-col">Test R²</th><th scope="col">Registered</th></tr></thead>
+    <tbody>
+      {% for m in rows %}
+      <tr{% if m.is_best %} class="row-best"{% endif %}>
+        <th scope="row">{{ m.display_name }}{% if m.is_best %} <span class="tag tag-accent">Best</span>{% endif %}</th>
+        <td><code>{{ m.file_path }}</code></td>
+        <td>{% if m.status == 'Available' %}Available{% else %}<span class="status-missing">Missing</span>{% endif %}</td>
+        <td class="num-col">{{ '%.2f'|format(m.val_rmse) }}</td><td class="num-col">{{ '%.2f'|format(m.test_mae) }}</td><td class="num-col">{{ '%.2f'|format(m.test_rmse) }}</td><td class="num-col">{{ '%.3f'|format(m.test_r2) }}</td>
+        <td class="num">{{ m.registered_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      </tr>
+      {% endfor %}
+      <tr class="row-baseline"><th scope="row">{{ baseline.display }}</th><td colspan="2"><span class="text-2">Reference only, not saved</span></td>
+        <td class="num-col">{{ '%.2f'|format(baseline.val.RMSE) }}</td><td class="num-col">{{ '%.2f'|format(baseline.test.MAE) }}</td><td class="num-col">{{ '%.2f'|format(baseline.test.RMSE) }}</td><td class="num-col">{{ '%.3f'|format(baseline.test.R2) }}</td><td></td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="text-2 small-note">{{ best.display }} is used for forecasts: it has the lowest validation RMSE. Forecasts are offered for {{ supported|length }} cities: {{ supported|join(', ') }}.</p>
+
+<div class="viz-grid viz-grid-3">
+  {% for m in comparison %}
+    {{ panel_open(m.title, "Lower is better." if m.chart.lowerIsBetter else "Higher is better.") }}
+      {{ chart("bars", m.chart, 260, m.title ~ " for each model and the baseline.") }}
+    {{ panel_close() }}
+  {% endfor %}
+</div>
+
+{% if excluded %}
+{{ panel_open("Cities without forecasts", "Excluded by the notebook's support rule: at least 365 training rows and at least 20 valid AQI days in the final 30 days.") }}
+  <div class="table-wrap">
+    <table class="table table-vcenter data-table">
+      <caption class="visually-hidden">Cities without forecasts and the reason.</caption>
+      <thead><tr><th scope="col">City</th><th scope="col">Reason</th></tr></thead>
+      <tbody>{% for c, reason in excluded|dictsort %}<tr><td>{{ c }}</td><td class="text-2">{{ reason }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+{{ panel_close() }}
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% from "partials/macros.html" import aqi_chip %}
+{% from "partials/ui.html" import empty_state, pager %}
+<div class="skeleton" aria-hidden="true"><div class="skeleton-block skeleton-results"></div></div>
+<div class="skeleton-hide">
+{% if not rows %}
+  {{ empty_state("No records in this range", "Widen the dates or pick another city.", url_for('admin.dataset', city=city), "Show all dates", "ti-calendar-off") }}
+{% else %}
+  <div class="table-wrap card">
+    <table class="table table-vcenter data-table">
+      <caption class="visually-hidden">Records for {{ city }}, newest first.</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col" class="num-col">AQI</th><th scope="col">Category</th><th scope="col" class="num-col">PM2.5</th><th scope="col" class="num-col">PM10</th><th scope="col" class="num-col">NO₂</th><th scope="col" class="num-col">SO₂</th><th scope="col" class="num-col">CO</th><th scope="col" class="num-col">O₃</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr><td class="num">{{ r.Date.strftime('%Y-%m-%d') }}</td><td class="num-col">{{ r.AQI|int if r.AQI == r.AQI else '—' }}</td><td>{{ aqi_chip(r.AQI_Category) }}</td>
+          {% for p in ["PM2.5", "PM10", "NO2", "SO2", "CO", "O3"] %}<td class="num-col">{{ '%.1f'|format(r[p]) if r[p] == r[p] else '—' }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager(pg, 'admin.dataset', '#records-results', {"city": city, "start": start or "", "end": end or ""}) }}
+{% endif %}
+</div>

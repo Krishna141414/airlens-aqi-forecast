@@ -1,0 +1,27 @@
+{% extends "layouts/app.html" %}
+{% from "partials/ui.html" import panel_open, panel_close %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_sub %}<p class="page-sub text-2">Each report previews its first rows here; the CSV has all of them.</p>{% endblock %}
+{% block content %}
+{% for kind, title, desc in reports %}
+  {{ panel_open(title, desc) }}
+    {% set p = previews.get(kind) %}
+    {% if p %}
+    <div class="table-wrap">
+      <table class="table table-vcenter data-table">
+        <caption class="visually-hidden">First rows of the {{ title|lower }} report.</caption>
+        <thead><tr>{% for h in p.header %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for r in p.rows %}<tr>{% for v in r %}<td class="{{ 'num-col' if v is number else '' }}">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <div class="table-head">
+      <span class="text-2 num">{{ p.rows|length }} of {{ p.total|thousands }} rows shown</span>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.report_csv', kind=kind) }}"><i class="ti ti-download" aria-hidden="true"></i>Download CSV</a>
+    </div>
+    {% else %}
+    <p class="text-2">Not available: {{ "the model files are missing (run the notebook)." if kind == 'models' else "the database has no records yet." }}</p>
+    {% endif %}
+  {{ panel_close() }}
+{% endfor %}
+{% endblock %}
