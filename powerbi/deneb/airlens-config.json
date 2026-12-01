@@ -1,0 +1,31 @@
+{
+  "autosize": {"type": "fit", "contains": "padding"},
+  "background": "transparent",
+  "view": {"stroke": "transparent"},
+  "font": "Segoe UI",
+  "axis": {
+    "ticks": false,
+    "grid": false,
+    "domain": false,
+    "labelColor": "#8A96A8",
+    "titleColor": "#8A96A8",
+    "labelFontSize": 11,
+    "titleFontSize": 11,
+    "titleFontWeight": "normal"
+  },
+  "axisQuantitative": {"tickCount": 5, "grid": true, "gridColor": "#273140", "gridDash": []},
+  "legend": {
+    "orient": "bottom",
+    "labelColor": "#8A96A8",
+    "titleColor": "#8A96A8",
+    "labelFontSize": 11,
+    "titleFontSize": 11,
+    "symbolType": "square",
+    "labelLimit": 220,
+    "columns": 4
+  },
+  "header": {"labelColor": "#8A96A8", "titleColor": "#8A96A8", "labelFontSize": 12},
+  "title": {"fontSize": 14, "font": "Segoe UI Semibold", "color": "#E9EEF5", "subtitleColor": "#8A96A8", "anchor": "start"},
+  "text": {"font": "Segoe UI", "fontSize": 10},
+  "rect": {"stroke": "#0B0D10", "strokeWidth": 1}
+}

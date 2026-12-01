@@ -1,0 +1,49 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "AirLens: mean AQI by calendar month (rows) and year (columns), coloured by CPCB band. Bind Year, Month, MonthName (columns) and the [Avg AQI] measure to the dataset well; Power BI aggregates to at most 72 rows.",
+  "usermeta": {"information": {"name": "AQI month x year heatmap", "description": "CPCB-banded heatmap for the Pollutant & Seasonal page", "author": "AirLens"}},
+  "data": {"name": "dataset"},
+  "transform": [
+    {"calculate": "isValid(datum[\"Avg AQI\"]) ? round(datum[\"Avg AQI\"]) : null", "as": "aqi_rounded"},
+    {
+      "calculate": "datum.aqi_rounded == null ? 'Unavailable' : datum.aqi_rounded <= 50 ? 'Good' : datum.aqi_rounded <= 100 ? 'Satisfactory' : datum.aqi_rounded <= 200 ? 'Moderate' : datum.aqi_rounded <= 300 ? 'Poor' : datum.aqi_rounded <= 400 ? 'Very Poor' : datum.aqi_rounded <= 500 ? 'Severe' : 'Beyond scale (>500)'",
+      "as": "category"
+    },
+    {"calculate": "indexof(['Good','Satisfactory','Moderate','Poor'], datum.category) >= 0 ? '#0B0D10' : '#F7F3EE'", "as": "ink"}
+  ],
+  "encoding": {
+    "x": {"field": "Year", "type": "ordinal", "title": null, "axis": {"labelAngle": 0, "orient": "top"}},
+    "y": {"field": "MonthName", "type": "ordinal", "title": null, "sort": {"field": "Month", "op": "min", "order": "ascending"}}
+  },
+  "layer": [
+    {
+      "mark": {"type": "rect", "cornerRadius": 2, "tooltip": true},
+      "encoding": {
+        "color": {
+          "field": "category",
+          "type": "nominal",
+          "title": "CPCB category",
+          "scale": {
+            "domain": ["Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe", "Beyond scale (>500)", "Unavailable"],
+            "range": ["#2E9E4F", "#9BCB4C", "#F2D13A", "#F28C28", "#E5403A", "#8E1B2E", "#5A0F1C", "#6B7280"]
+          }
+        },
+        "opacity": {"condition": {"test": "datum.__selected__ == 'off'", "value": 0.3}, "value": 1},
+        "tooltip": [
+          {"field": "MonthName", "title": "Month"},
+          {"field": "Year", "title": "Year"},
+          {"field": "aqi_rounded", "title": "Mean AQI", "format": ",.0f"},
+          {"field": "category", "title": "Category"}
+        ]
+      }
+    },
+    {
+      "mark": {"type": "text", "fontSize": 10, "baseline": "middle"},
+      "encoding": {
+        "text": {"field": "aqi_rounded", "type": "quantitative", "format": ".0f"},
+        "color": {"field": "ink", "type": "nominal", "scale": null},
+        "opacity": {"condition": {"test": "datum.__selected__ == 'off'", "value": 0.3}, "value": 1}
+      }
+    }
+  ]
+}

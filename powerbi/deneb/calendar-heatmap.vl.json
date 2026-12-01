@@ -1,0 +1,48 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "AirLens: one square per day for the city picked in the City slicer, a row per year, coloured by CPCB band. Bind Date (column, not the date hierarchy) and the [Avg AQI] measure; with one city selected that is at most ~2,000 rows, under Deneb's 10,000-row default.",
+  "usermeta": {"information": {"name": "AQI calendar heatmap", "description": "Daily CPCB-banded calendar, one row per year", "author": "AirLens"}},
+  "autosize": {"type": "pad"},
+  "data": {"name": "dataset"},
+  "transform": [
+    {"calculate": "toDate(datum.Date)", "as": "day"},
+    {"calculate": "year(datum.day)", "as": "year"},
+    {"calculate": "isValid(datum[\"Avg AQI\"]) ? round(datum[\"Avg AQI\"]) : null", "as": "aqi_rounded"},
+    {
+      "calculate": "datum.aqi_rounded == null ? 'Unavailable' : datum.aqi_rounded <= 50 ? 'Good' : datum.aqi_rounded <= 100 ? 'Satisfactory' : datum.aqi_rounded <= 200 ? 'Moderate' : datum.aqi_rounded <= 300 ? 'Poor' : datum.aqi_rounded <= 400 ? 'Very Poor' : datum.aqi_rounded <= 500 ? 'Severe' : 'Beyond scale (>500)'",
+      "as": "category"
+    }
+  ],
+  "facet": {"row": {"field": "year", "type": "ordinal", "title": null, "header": {"labelAngle": 0, "labelAlign": "left", "labelOrient": "left"}}},
+  "spacing": 6,
+  "spec": {
+    "height": 84,
+    "mark": {"type": "rect", "cornerRadius": 1, "tooltip": true},
+    "encoding": {
+      "x": {
+        "field": "day",
+        "timeUnit": "week",
+        "type": "ordinal",
+        "title": null,
+        "axis": {"labelExpr": "date(datum.value) <= 7 && year(datum.value) == year(datetime(datum.value)) ? timeFormat(datum.value, '%b') : ''", "labelOverlap": false, "labelAngle": 0, "orient": "top"}
+      },
+      "y": {"field": "day", "timeUnit": "day", "type": "ordinal", "title": null, "axis": {"format": "%a", "labelFontSize": 9}},
+      "color": {
+        "field": "category",
+        "type": "nominal",
+        "title": "CPCB category",
+        "scale": {
+          "domain": ["Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe", "Beyond scale (>500)", "Unavailable"],
+          "range": ["#2E9E4F", "#9BCB4C", "#F2D13A", "#F28C28", "#E5403A", "#8E1B2E", "#5A0F1C", "#6B7280"]
+        }
+      },
+      "opacity": {"condition": {"test": "datum.__selected__ == 'off'", "value": 0.3}, "value": 1},
+      "tooltip": [
+        {"field": "day", "type": "temporal", "title": "Date", "format": "%d %b %Y"},
+        {"field": "aqi_rounded", "type": "quantitative", "title": "AQI", "format": ",.0f"},
+        {"field": "category", "type": "nominal", "title": "Category"}
+      ]
+    }
+  },
+  "resolve": {"scale": {"x": "independent"}}
+}
