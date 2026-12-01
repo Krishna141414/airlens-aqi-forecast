@@ -17,6 +17,7 @@ registerChart('indiamap', async (chart, data, el, ctx) => {
   const last = frames.length - 1;
   chart.setOption({
     baseOption: {
+      animation: !ctx.reduced, // reduced motion: points appear in their final state
       animationDurationUpdate: ctx.reduced ? 0 : 500,
       timeline: {
         axisType: 'category',
@@ -28,7 +29,7 @@ registerChart('indiamap', async (chart, data, el, ctx) => {
         bottom: 4,
         left: 40,
         right: 24,
-        label: { show: true, interval: 11, formatter: (s) => s.slice(-4) },
+        label: { show: true, interval: el.clientWidth < 600 ? 23 : 11, formatter: (s) => s.slice(-4) },
         symbolSize: 6,
       },
       tooltip: { trigger: 'item', formatter: (p) => (p.value ? `${p.name}<br>Mean AQI ${p.value[2]}` : p.name) },
