@@ -6,6 +6,7 @@ Each named page is emptied and rebuilt, so the script can be re-run. Then: scrip
 """
 from __future__ import annotations
 
+import csv
 import json
 import os
 import subprocess
@@ -290,14 +291,26 @@ def pollutant() -> None:
     tight(v)
     labels(v, 0)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
-    v = p.add("hundredPercentStackedBarChart", "CategoryBySeason", M, y3, 2 * (small + G) + gas_w, mix, ["Category:DimDate.Season", "Series:DimCategory.AQI_Category", "Y:_Measures.Total Records"], "CPCB category mix by season")
+    v = p.add("hundredPercentStackedBarChart", "CategoryBySeason", M, y3, 2 * (small + G) + gas_w, mix, ["Category:DimDate.Season", "Series:DimCategory.AQI_Category", "Y:_Measures.% Days by Category"], "CPCB category mix by season")
     series(v, {f"DimCategory.AQI_Category={c}": col for c, col in AQI.items()})
     sort(v, "DimDate.Season")
     tight(v)
-    labels(v)  # a 100% chart labels each segment with its share, so the percentage axis is not needed
+    labels(v, 0)  # the measure itself is a percentage, so the labels read "30%" and the axis is not needed
+    pbir("set", f"{v}.labels.labelDisplayUnits", "--value", 1)
     for c in AQI:
         pbir("set", f"{v}.labels.series(DimCategory.AQI_Category={c}).color", "--value", "#0B0D10" if c in ("Good", "Satisfactory", "Moderate", "Poor") else "#F7F3EE")
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
+
+
+def forecast_months() -> list[str]:
+    """Every month from the first to the last forecast in the two exported CSVs, as DimDate[YearMonth] text."""
+    found = set()
+    for name in ("historical_predictions", "aqi_predictions"):
+        with open(ROOT / "outputs" / "powerbi" / f"{name}.csv", encoding="utf-8", newline="") as f:
+            found |= {row["prediction_date"][:7] for row in csv.DictReader(f)}
+    first, last = min(found), max(found)
+    every = (f"{y}-{m:02d}" for y in range(int(first[:4]), int(last[:4]) + 1) for m in range(1, 13))
+    return [m for m in every if first <= m <= last]
 
 
 def ml() -> None:
@@ -311,8 +324,8 @@ def ml() -> None:
     pbir("set", f"{v}.label.default.show", "--value", "false")
     pbir("set", f"{v}.value.fontSize", "--value", 18)
     v = p.add("slicer", "SlicerPredictionDate", cx(0), TOP + best_h + G, span(3), top_h - best_h - G, ["Values:DimDate.Date"], props={"data.mode": "Between", "slider.show": "true", "general.responsive": "false", "header.text": "Prediction date", "header.textSize": 10, "date.textSize": 9})
-    # The dimension spans 2015-2020 but forecasts only exist for these months. Text values: pbir writes dates as text, which breaks date filters.
-    months = ["2019-11", "2019-12", *[f"2020-{m:02d}" for m in range(1, 8)]]
+    # The dimension spans 2015-2020 but forecasts cover less. Text values: pbir writes dates as text, which breaks date filters.
+    months = forecast_months()
     pbir("add", "filter", "DimDate", "YearMonth", "-v", v, *[a for m in months for a in ("--values", m)])
     fixed = []
     for i, (name, model) in enumerate([("RandomForest", "Random Forest"), ("XGBoost", "XGBoost"), ("LinearRegression", "Linear Regression"), ("Baseline", "Persistence baseline")]):
@@ -334,9 +347,10 @@ def ml() -> None:
     tight(v)
     labels(v, 1)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
-    p.add("tableEx", "FlaskForecasts", cx(0), y3, span(6), BOTTOM - y3,
+    v = p.add("tableEx", "FlaskForecasts", cx(0), y3, span(6), BOTTOM - y3,
           ["Values:aqi_predictions.city", "Values:aqi_predictions.prediction_date", "Values:aqi_predictions.predicted_aqi", "Values:aqi_predictions.recorded_aqi", "Values:aqi_predictions.model", "Values:aqi_predictions.created_at"],
           "Forecasts generated in the web app")
+    sort(v, "aqi_predictions.created_at", "Descending")
     v = p.add("clusteredColumnChart", "R2", cx(6), y3, span(3), BOTTOM - y3, ["Category:DimModel.Model", "Y:_Measures.Test R\u00b2"], "Test R\u00b2 (higher is better)")
     pbir("set", f"{v}.dataPoint.fill", "--value", ACCENT)
     sort(v, "_Measures.Test R\u00b2", "Descending")

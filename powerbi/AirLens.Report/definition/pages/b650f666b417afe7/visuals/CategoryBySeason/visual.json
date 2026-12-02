@@ -43,7 +43,7 @@
         "Y": {
           "projections": [
             {
-              "queryRef": "_Measures.Total Records",
+              "queryRef": "_Measures.% Days by Category",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -51,10 +51,10 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Records"
+                  "Property": "% Days by Category"
                 }
               },
-              "nativeQueryRef": "Total Records"
+              "nativeQueryRef": "% Days by Category"
             }
           ]
         }
@@ -456,6 +456,20 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }

@@ -3,3 +3,8 @@ prediction_id,city,forecast_origin_date,prediction_date,predicted_aqi,predicted_
 2,Delhi,2019-11-01,2019-11-02,507,Beyond scale (>500),473.0,Random Forest,2,2026-12-01 10:04:17
 3,Delhi,2019-11-01,2019-11-02,507,Beyond scale (>500),473.0,Random Forest,2,2026-12-01 10:04:45
 4,Delhi,2019-11-01,2019-11-02,507,Beyond scale (>500),473.0,Random Forest,2,2026-12-01 10:06:33
+5,Ahmedabad,2020-07-01,2020-07-02,109,Moderate,,Random Forest,1,2026-12-02 13:06:29
+6,Amritsar,2020-07-01,2020-07-02,113,Moderate,,Random Forest,1,2026-12-02 13:06:34
+7,Chennai,2020-07-01,2020-07-02,85,Satisfactory,,Random Forest,1,2026-12-02 13:06:38
+8,Lucknow,2020-07-01,2020-07-02,82,Satisfactory,,Random Forest,1,2026-12-02 13:06:46
+9,Lucknow,2019-02-19,2019-02-20,310,Very Poor,330.0,Random Forest,1,2026-12-02 13:07:35

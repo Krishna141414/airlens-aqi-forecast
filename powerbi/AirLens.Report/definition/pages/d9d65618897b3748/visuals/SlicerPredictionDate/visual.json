@@ -112,7 +112,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "53f93b18d669cae37217",
+        "name": "b4f5e7c574596d003f59",
         "field": {
           "Column": {
             "Expression": {
@@ -151,6 +151,69 @@
                     }
                   ],
                   "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'2019-02'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'2019-03'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'2019-04'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'2019-05'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'2019-06'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'2019-07'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'2019-08'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'2019-09'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'2019-10'"
+                        }
+                      }
+                    ],
                     [
                       {
                         "Literal": {
