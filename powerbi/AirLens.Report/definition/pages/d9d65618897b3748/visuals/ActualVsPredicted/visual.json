@@ -1,5 +1,14 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ActualVsPredicted",
+  "position": {
+    "x": 16,
+    "y": 300,
+    "z": 0,
+    "height": 196,
+    "width": 618,
+    "tabOrder": 0
+  },
   "visual": {
     "visualType": "lineChart",
     "query": {
@@ -7,7 +16,6 @@
         "Category": {
           "projections": [
             {
-              "queryRef": "DimDate.Date",
               "field": {
                 "Column": {
                   "Expression": {
@@ -18,14 +26,15 @@
                   "Property": "Date"
                 }
               },
-              "nativeQueryRef": "Date"
+              "queryRef": "DimDate.Date",
+              "nativeQueryRef": "Date",
+              "active": true
             }
           ]
         },
         "Y": {
           "projections": [
             {
-              "queryRef": "_Measures.Avg Actual AQI",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -36,11 +45,11 @@
                   "Property": "Avg Actual AQI"
                 }
               },
+              "queryRef": "_Measures.Avg Actual AQI",
               "nativeQueryRef": "Avg Actual AQI",
               "displayName": "Actual"
             },
             {
-              "queryRef": "_Measures.Predicted (picked or best model)",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -52,6 +61,7 @@
                   "Property": "Predicted (picked or best model)"
                 }
               },
+              "queryRef": "_Measures.Predicted (picked or best model)",
               "nativeQueryRef": "Predicted (picked or best model)",
               "displayName": "Predicted"
             }
@@ -132,7 +142,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -149,8 +158,8 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Measures",
-                      "Schema": "extension"
+                      "Schema": "extension",
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Actual vs Predicted Title"
@@ -173,15 +182,7 @@
           }
         }
       ]
-    }
-  },
-  "position": {
-    "x": 16,
-    "y": 300,
-    "width": 618,
-    "height": 196,
-    "z": 0,
-    "tabOrder": 0
-  },
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }

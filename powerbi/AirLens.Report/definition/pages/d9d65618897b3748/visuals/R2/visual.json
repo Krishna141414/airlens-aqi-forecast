@@ -1,5 +1,14 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "R2",
+  "position": {
+    "x": 646,
+    "y": 508,
+    "z": 0,
+    "height": 196,
+    "width": 303,
+    "tabOrder": 0
+  },
   "visual": {
     "visualType": "clusteredColumnChart",
     "query": {
@@ -7,7 +16,6 @@
         "Category": {
           "projections": [
             {
-              "queryRef": "DimModel.Model",
               "field": {
                 "Column": {
                   "Expression": {
@@ -18,14 +26,15 @@
                   "Property": "Model"
                 }
               },
-              "nativeQueryRef": "Model"
+              "queryRef": "DimModel.Model",
+              "nativeQueryRef": "Model",
+              "active": true
             }
           ]
         },
         "Y": {
           "projections": [
             {
-              "queryRef": "_Measures.Test R²",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -36,6 +45,7 @@
                   "Property": "Test R²"
                 }
               },
+              "queryRef": "_Measures.Test R²",
               "nativeQueryRef": "Test R²"
             }
           ]
@@ -119,7 +129,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -154,15 +163,7 @@
           }
         }
       ]
-    }
-  },
-  "position": {
-    "x": 646,
-    "y": 508,
-    "width": 303,
-    "height": 196,
-    "z": 0,
-    "tabOrder": 0
-  },
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }
