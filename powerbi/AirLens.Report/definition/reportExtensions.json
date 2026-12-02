@@ -35,8 +35,26 @@
         },
         {
           "name": "City Error Title",
-          "expression": "\"Mean absolute error by city: \" & IF ( HASONEVALUE ( 'DimModel'[Model] ), SELECTEDVALUE ( 'DimModel'[Model] ), [Best Model Name] & \" (best model)\" )",
+          "expression": "\"MAE by city: \" & IF ( HASONEVALUE ( 'DimModel'[Model] ), SELECTEDVALUE ( 'DimModel'[Model] ), [Best Model Name] )",
           "dataType": "Text"
+        },
+        {
+          "name": "Card MAE",
+          "expression": "[Test MAE]",
+          "dataType": "Double",
+          "formatString": "#,0.0"
+        },
+        {
+          "name": "Card RMSE",
+          "expression": "[Test RMSE]",
+          "dataType": "Double",
+          "formatString": "#,0.0"
+        },
+        {
+          "name": "Card R²",
+          "expression": "[Test R²]",
+          "dataType": "Double",
+          "formatString": "0.000"
         },
         {
           "name": "Avg AQI Ink",

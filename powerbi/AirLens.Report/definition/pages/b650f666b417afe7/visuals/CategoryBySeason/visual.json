@@ -1,14 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "CategoryBySeason",
-  "position": {
-    "x": 856,
-    "y": 546,
-    "z": 0,
-    "height": 158,
-    "width": 408,
-    "tabOrder": 0
-  },
   "visual": {
     "visualType": "hundredPercentStackedBarChart",
     "query": {
@@ -16,6 +7,7 @@
         "Category": {
           "projections": [
             {
+              "queryRef": "DimDate.Season",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,15 +18,14 @@
                   "Property": "Season"
                 }
               },
-              "queryRef": "DimDate.Season",
-              "nativeQueryRef": "Season",
-              "active": true
+              "nativeQueryRef": "Season"
             }
           ]
         },
         "Series": {
           "projections": [
             {
+              "queryRef": "DimCategory.AQI_Category",
               "field": {
                 "Column": {
                   "Expression": {
@@ -45,7 +36,6 @@
                   "Property": "AQI_Category"
                 }
               },
-              "queryRef": "DimCategory.AQI_Category",
               "nativeQueryRef": "AQI_Category"
             }
           ]
@@ -53,6 +43,7 @@
         "Y": {
           "projections": [
             {
+              "queryRef": "_Measures.Total Records",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -63,7 +54,6 @@
                   "Property": "Total Records"
                 }
               },
-              "queryRef": "_Measures.Total Records",
               "nativeQueryRef": "Total Records"
             }
           ]
@@ -438,8 +428,29 @@
             }
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "preferredCategoryWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -474,7 +485,15 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 856,
+    "y": 480,
+    "width": 408,
+    "height": 224,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

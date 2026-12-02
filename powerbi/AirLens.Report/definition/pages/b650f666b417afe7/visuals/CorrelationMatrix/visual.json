@@ -1,40 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "CorrelationMatrix",
-  "position": {
-    "x": 16,
-    "y": 376,
-    "z": 0,
-    "height": 328,
-    "width": 408,
-    "tabOrder": 0
-  },
   "visual": {
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Columns": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "PollutantX"
-                    }
-                  },
-                  "Property": "Variable X"
-                }
-              },
-              "queryRef": "PollutantX.Variable X",
-              "nativeQueryRef": "Variable X",
-              "active": true
-            }
-          ]
-        },
         "Rows": {
           "projections": [
             {
+              "queryRef": "PollutantY.Variable Y",
               "field": {
                 "Column": {
                   "Expression": {
@@ -45,16 +18,33 @@
                   "Property": "Variable Y"
                 }
               },
-              "queryRef": "PollutantY.Variable Y",
               "nativeQueryRef": "Variable Y",
-              "active": true,
               "displayName": "Variable"
+            }
+          ]
+        },
+        "Columns": {
+          "projections": [
+            {
+              "queryRef": "PollutantX.Variable X",
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PollutantX"
+                    }
+                  },
+                  "Property": "Variable X"
+                }
+              },
+              "nativeQueryRef": "Variable X"
             }
           ]
         },
         "Values": {
           "projections": [
             {
+              "queryRef": "_Measures.Correlation",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -65,7 +55,6 @@
                   "Property": "Correlation"
                 }
               },
-              "queryRef": "_Measures.Correlation",
               "nativeQueryRef": "Correlation"
             }
           ]
@@ -79,7 +68,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "0D"
                 }
               }
             }
@@ -171,6 +160,7 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -218,7 +208,15 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 436,
+    "y": 456,
+    "width": 408,
+    "height": 248,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

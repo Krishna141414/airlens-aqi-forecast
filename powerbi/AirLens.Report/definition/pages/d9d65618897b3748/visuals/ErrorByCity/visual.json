@@ -1,21 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ErrorByCity",
-  "position": {
-    "x": 16,
-    "y": 450,
-    "z": 0,
-    "height": 254,
-    "width": 723,
-    "tabOrder": 0
-  },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
           "projections": [
             {
+              "queryRef": "DimCity.City",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,15 +18,14 @@
                   "Property": "City"
                 }
               },
-              "queryRef": "DimCity.City",
-              "nativeQueryRef": "City",
-              "active": true
+              "nativeQueryRef": "City"
             }
           ]
         },
         "Y": {
           "projections": [
             {
+              "queryRef": "_Measures.Abs Error (picked or best model)",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -46,7 +37,6 @@
                   "Property": "Abs Error (picked or best model)"
                 }
               },
-              "queryRef": "_Measures.Abs Error (picked or best model)",
               "nativeQueryRef": "Abs Error (picked or best model)"
             }
           ]
@@ -90,6 +80,26 @@
           }
         }
       ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "preferredCategoryWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "labels": [
         {
           "properties": {
@@ -122,28 +132,9 @@
             }
           }
         }
-      ],
-      "categoryAxis": [
-        {
-          "properties": {
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            },
-            "preferredCategoryWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            }
-          }
-        }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -160,8 +151,8 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Schema": "extension",
-                      "Entity": "_Measures"
+                      "Entity": "_Measures",
+                      "Schema": "extension"
                     }
                   },
                   "Property": "City Error Title"
@@ -177,14 +168,29 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Mean absolute error in AQI points, test period'"
                 }
               }
             }
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 961,
+    "y": 84,
+    "width": 303,
+    "height": 620,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

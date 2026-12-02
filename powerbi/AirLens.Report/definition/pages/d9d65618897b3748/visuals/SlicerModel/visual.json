@@ -1,14 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "SlicerModel",
-  "position": {
-    "x": 856,
-    "y": 16,
-    "z": 0,
-    "height": 56,
-    "width": 198,
-    "tabOrder": 0
-  },
   "visual": {
     "visualType": "slicer",
     "query": {
@@ -16,6 +7,7 @@
         "Values": {
           "projections": [
             {
+              "queryRef": "DimModel.Model",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,9 +18,7 @@
                   "Property": "Model"
                 }
               },
-              "queryRef": "DimModel.Model",
-              "nativeQueryRef": "Model",
-              "active": true
+              "nativeQueryRef": "Model"
             }
           ]
         }
@@ -63,5 +53,14 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  }
+  },
+  "position": {
+    "x": 1066,
+    "y": 16,
+    "width": 198,
+    "height": 56,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

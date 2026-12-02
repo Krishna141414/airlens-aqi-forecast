@@ -1,21 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "PmByCity",
-  "position": {
-    "x": 331,
-    "y": 396,
-    "z": 0,
-    "height": 308,
-    "width": 618,
-    "tabOrder": 0
-  },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
           "projections": [
             {
+              "queryRef": "DimCity.City",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,15 +18,14 @@
                   "Property": "City"
                 }
               },
-              "queryRef": "DimCity.City",
-              "nativeQueryRef": "City",
-              "active": true
+              "nativeQueryRef": "City"
             }
           ]
         },
         "Y": {
           "projections": [
             {
+              "queryRef": "_Measures.Avg PM2.5",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -45,10 +36,10 @@
                   "Property": "Avg PM2.5"
                 }
               },
-              "queryRef": "_Measures.Avg PM2.5",
               "nativeQueryRef": "Avg PM2.5"
             },
             {
+              "queryRef": "_Measures.Avg PM10",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -59,7 +50,6 @@
                   "Property": "Avg PM10"
                 }
               },
-              "queryRef": "_Measures.Avg PM10",
               "nativeQueryRef": "Avg PM10"
             }
           ]
@@ -75,7 +65,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Avg PM10"
+                "Property": "Avg PM2.5"
               }
             },
             "direction": "Descending"
@@ -162,8 +152,22 @@
             }
           }
         }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -178,7 +182,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Mean PM2.5 and PM10 by city (µg/m³)'"
+                  "Value": "'PM2.5 and PM10 by city (µg/m³)'"
                 }
               }
             }
@@ -198,7 +202,15 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 331,
+    "y": 84,
+    "width": 303,
+    "height": 620,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

@@ -2,7 +2,8 @@
 
 Usage (repo root):  .venv\\Scripts\\python.exe scripts\\check_powerbi_layout.py
 Checks each page for: 1280 x 720 canvas, visuals on the canvas and inside the 16px margins, no overlaps, 12px gaps
-between neighbours, a title and slicers in one header strip, no in-canvas page navigator, titles >= 12pt, labels >= 9pt.
+between neighbours, a title and slicers in one header strip, no in-canvas page navigator, titles >= 12pt, labels >= 9pt,
+and enough room for every row, card value and date range that must show without a scroll bar.
 """
 from __future__ import annotations
 
@@ -15,6 +16,14 @@ from pathlib import Path
 REPORT = Path(__file__).resolve().parents[1] / "powerbi" / "AirLens.Report"
 W, H, MARGIN, GAP = 1280, 720, 16, 12
 MIN_TITLE, MIN_LABEL = 12, 9
+# Rows each visual must show at once. The pixel costs below were fitted to the pages as Desktop rendered them: they flag
+# every visual that was cut off there (heatmap 328px, seasons 158px, 80px per card value) and pass the ones that were not.
+ROWS = {
+    "CityAvgAqi": 26, "PmByCity": 26, "ErrorByCity": 26, "Top10": 10, "MonthYearHeatmap": 12, "CorrelationMatrix": 7,
+    "SeasonalAqi": 4, "CategoryBySeason": 4, "MaeRmse": 4, "CategoryDistribution": 8, "FlaskForecasts": 4,
+}
+CHART_FRAME, SUBTITLE, LEGEND, AXIS, BAR, BAR_TIGHT = 60, 18, 25, 20, 25, 20
+TABLE_FRAME, TABLE_ROW, CARD_VALUE, RANGE_SLICER = 91, 19.5, 90, (300, 100)
 PAGES = ["Air Quality Overview", "City-Wise Analysis", "Pollutant & Seasonal", "ML Prediction Analysis"]
 
 
@@ -26,7 +35,7 @@ def font_sizes(node, path=""):
     """Every fontSize in a visual, as (property path, points)."""
     if isinstance(node, dict):
         for k, v in node.items():
-            if k.lower().endswith("fontsize"):
+            if k.lower().endswith(("fontsize", "textsize")):
                 raw = v if isinstance(v, (str, int, float)) else json.dumps(v)
                 found = re.search(r"\d+(?:\.\d+)?", str(raw))
                 if found:
@@ -36,6 +45,37 @@ def font_sizes(node, path=""):
     elif isinstance(node, list):
         for item in node:
             yield from font_sizes(item, path)
+
+
+def literal(visual: dict, obj: str, prop: str, container: bool = False):
+    """A literal property of a visual as text ('true', '10', 'Between'), or None."""
+    for entry in visual.get("visualContainerObjects" if container else "objects", {}).get(obj, []):
+        value = entry.get("properties", {}).get(prop)
+        if isinstance(value, dict) and "expr" in value:
+            return str(value["expr"].get("Literal", {}).get("Value", "")).strip("'").rstrip("DL")
+    return None
+
+
+def capacity(name: str, v: dict, w: float, h: float) -> str | None:
+    """Why the visual cannot show all its content at once, or None."""
+    kind, rows = v["visualType"], ROWS.get(name)
+    if kind == "cardVisual":
+        n = len(v["query"]["queryState"]["Data"]["projections"])
+        return f"{w / n:.0f}px per value, needs {CARD_VALUE}" if n > 1 and w / n < CARD_VALUE else None
+    if kind == "slicer" and literal(v, "data", "mode") == "Between":
+        return f"date range is {w:g} x {h:g}, needs {RANGE_SLICER}" if w < RANGE_SLICER[0] or h < RANGE_SLICER[1] else None
+    if kind.endswith("BarChart") and name not in ROWS:
+        return "bar chart without an entry in ROWS"
+    if not rows:
+        return None
+    if kind in ("tableEx", "pivotTable"):
+        need = TABLE_FRAME + rows * (TABLE_ROW + 2 * float(literal(v, "grid", "rowPadding") or 3))
+    else:
+        tight = float(literal(v, "categoryAxis", "preferredCategoryWidth") or 20) <= 10
+        need = CHART_FRAME + rows * (BAR_TIGHT if tight else BAR)
+        need += SUBTITLE * (literal(v, "subTitle", "show", True) == "true") + LEGEND * (literal(v, "legend", "show") == "true")
+        need += AXIS * (literal(v, "valueAxis", "show") != "false")
+    return f"{rows} rows need {need:.0f}px, has {h:g}px" if h < need else None
 
 
 def check_page(page_dir: Path) -> tuple[str, int, list[str]]:
@@ -58,7 +98,10 @@ def check_page(page_dir: Path) -> tuple[str, int, list[str]]:
             bad.append(f"{name}: off the canvas")
         elif x < MARGIN or y < MARGIN or x + w > W - MARGIN or y + h > H - MARGIN:
             bad.append(f"{name}: inside the {MARGIN}px margin")
-        if kind in ("slicer", "textbox"):
+        short = capacity(name, v["visual"], w, h)
+        if short:
+            bad.append(f"{name}: {short}")
+        if kind == "textbox" or (kind == "slicer" and literal(v["visual"], "data", "mode") != "Between"):
             header.append((name, kind, y, h))
         for where, size in font_sizes(v["visual"]):
             need = MIN_TITLE if ".title" in where else MIN_LABEL

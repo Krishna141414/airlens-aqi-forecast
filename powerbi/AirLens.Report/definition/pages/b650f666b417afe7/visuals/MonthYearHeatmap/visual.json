@@ -1,40 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "MonthYearHeatmap",
-  "position": {
-    "x": 436,
-    "y": 376,
-    "z": 0,
-    "height": 328,
-    "width": 408,
-    "tabOrder": 0
-  },
   "visual": {
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Columns": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "DimDate"
-                    }
-                  },
-                  "Property": "Year"
-                }
-              },
-              "queryRef": "DimDate.Year",
-              "nativeQueryRef": "Year",
-              "active": true
-            }
-          ]
-        },
         "Rows": {
           "projections": [
             {
+              "queryRef": "DimDate.MonthName",
               "field": {
                 "Column": {
                   "Expression": {
@@ -45,15 +18,33 @@
                   "Property": "MonthName"
                 }
               },
-              "queryRef": "DimDate.MonthName",
               "nativeQueryRef": "MonthName",
-              "active": true
+              "displayName": "Month"
+            }
+          ]
+        },
+        "Columns": {
+          "projections": [
+            {
+              "queryRef": "DimDate.Year",
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimDate"
+                    }
+                  },
+                  "Property": "Year"
+                }
+              },
+              "nativeQueryRef": "Year"
             }
           ]
         },
         "Values": {
           "projections": [
             {
+              "queryRef": "_Measures.Avg AQI",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -64,7 +55,6 @@
                   "Property": "Avg AQI"
                 }
               },
-              "queryRef": "_Measures.Avg AQI",
               "nativeQueryRef": "Avg AQI"
             }
           ]
@@ -78,7 +68,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "0D"
                 }
               }
             }
@@ -114,8 +104,8 @@
                     "Measure": {
                       "Expression": {
                         "SourceRef": {
-                          "Schema": "extension",
-                          "Entity": "_Measures"
+                          "Entity": "_Measures",
+                          "Schema": "extension"
                         }
                       },
                       "Property": "Avg AQI Ink"
@@ -158,6 +148,7 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -205,7 +196,15 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 436,
+    "y": 84,
+    "width": 408,
+    "height": 360,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

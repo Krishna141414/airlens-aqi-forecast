@@ -92,7 +92,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "0D"
                 }
               }
             }
@@ -164,9 +164,9 @@
     }
   },
   "position": {
-    "x": 331,
+    "x": 646,
     "y": 84,
-    "width": 408,
+    "width": 303,
     "height": 300,
     "z": 0,
     "tabOrder": 0
@@ -175,7 +175,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "a4f945172e1d1eb667d2",
+        "name": "df2fe7316ab7cbcf6638",
         "field": {
           "Column": {
             "Expression": {

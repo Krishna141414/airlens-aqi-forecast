@@ -7,46 +7,52 @@
         "Data": {
           "projections": [
             {
-              "queryRef": "_Measures.Test MAE",
+              "queryRef": "_Measures.Card MAE",
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
+                      "Schema": "extension",
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Test MAE"
+                  "Property": "Card MAE"
                 }
               },
-              "nativeQueryRef": "Test MAE"
+              "nativeQueryRef": "Card MAE",
+              "displayName": "MAE"
             },
             {
-              "queryRef": "_Measures.Test RMSE",
+              "queryRef": "_Measures.Card RMSE",
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
+                      "Schema": "extension",
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Test RMSE"
+                  "Property": "Card RMSE"
                 }
               },
-              "nativeQueryRef": "Test RMSE"
+              "nativeQueryRef": "Card RMSE",
+              "displayName": "RMSE"
             },
             {
-              "queryRef": "_Measures.Test R²",
+              "queryRef": "_Measures.Card R²",
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
+                      "Schema": "extension",
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Test R²"
+                  "Property": "Card R²"
                 }
               },
-              "nativeQueryRef": "Test R²"
+              "nativeQueryRef": "Card R²",
+              "displayName": "R²"
             }
           ]
         }
@@ -69,6 +75,22 @@
           }
         }
       ],
+      "label": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
       "value": [
         {
           "properties": {
@@ -76,6 +98,22 @@
               "expr": {
                 "Literal": {
                   "Value": "14D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "paddingSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Narrow'"
                 }
               }
             }
@@ -101,7 +139,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Random Forest'"
+                  "Value": "'Random Forest (test)'"
                 }
               }
             }
@@ -124,10 +162,10 @@
     }
   },
   "position": {
-    "x": 268,
+    "x": 331,
     "y": 84,
-    "width": 240,
-    "height": 88,
+    "width": 303,
+    "height": 96,
     "z": 0,
     "tabOrder": 0
   },
@@ -135,7 +173,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "d4f3178587907f52984e",
+        "name": "74b99d6d2dff35e46b7c",
         "field": {
           "Column": {
             "Expression": {

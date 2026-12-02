@@ -107,7 +107,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "0D"
                 }
               }
             }
@@ -166,10 +166,10 @@
     }
   },
   "position": {
-    "x": 751,
-    "y": 450,
-    "width": 513,
-    "height": 254,
+    "x": 16,
+    "y": 508,
+    "width": 618,
+    "height": 196,
     "z": 0,
     "tabOrder": 0
   },

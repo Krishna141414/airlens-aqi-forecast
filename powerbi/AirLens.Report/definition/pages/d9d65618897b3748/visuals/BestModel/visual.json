@@ -19,7 +19,7 @@
                 }
               },
               "nativeQueryRef": "Best Model Name",
-              "displayName": "Best model (validation RMSE)"
+              "displayName": "Best model"
             }
           ]
         }
@@ -29,6 +29,29 @@
       "outline": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
             "show": {
               "expr": {
                 "Literal": {
@@ -59,12 +82,54 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Best model'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Lowest validation RMSE'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   },
   "position": {
     "x": 16,
     "y": 84,
-    "width": 240,
+    "width": 303,
     "height": 88,
     "z": 0,
     "tabOrder": 0
