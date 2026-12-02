@@ -11,7 +11,7 @@ annotation __PBI_TimeIntelligenceEnabled = 1
 
 annotation PBI_QueryOrder = ["cleaned_air_quality","aqi_predictions","city_aqi_summary","historical_predictions","model_comparison"]
 
-annotation PBI_ProTooling = ["DevMode"]
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 
 ref table cleaned_air_quality
 ref table aqi_predictions
@@ -24,6 +24,14 @@ ref table historical_predictions
 ref table LocalDateTable_49ca7031-810b-4070-9318-d01b907bc3d5
 ref table LocalDateTable_6bfb4c0b-e17a-4e8c-900e-efce9bea8cec
 ref table model_comparison
+ref table DimDate
+ref table DimCity
+ref table DimCategory
+ref table DimModel
+ref table PollutantX
+ref table PollutantY
+ref table _Measures
+ref table Pollutant
 
 ref cultureInfo en-US
 

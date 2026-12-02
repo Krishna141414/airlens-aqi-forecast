@@ -1,0 +1,47 @@
+table Pollutant
+	lineageTag: 4711cb56-9793-4469-94b9-87213d952266
+
+	column 'Pollutant Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b5960db1-feef-48fd-b506-a3f436a8767d
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+	column 'Pollutant Fields'
+		dataType: string
+		isHidden
+		lineageTag: 5e41ed9e-7008-42a9-abfe-be453c88fc45
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Pollutant Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+	column Pollutant
+		dataType: string
+		lineageTag: 1294ce1c-b0fd-4308-a134-2fac40b19fd6
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Pollutant Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Pollutant Fields'
+
+	partition Pollutant = calculated
+		mode: import
+		source =
+				{
+				    ("PM2.5", NAMEOF('_Measures'[Avg PM2.5]), 0),
+				    ("PM10", NAMEOF('_Measures'[Avg PM10]), 1),
+				    ("NO₂", NAMEOF('_Measures'[Avg NO2]), 2),
+				    ("SO₂", NAMEOF('_Measures'[Avg SO2]), 3),
+				    ("CO", NAMEOF('_Measures'[Avg CO]), 4),
+				    ("O₃", NAMEOF('_Measures'[Avg O3]), 5)
+				}
+

@@ -1,0 +1,19 @@
+/// Columns of the correlation matrix (disconnected).
+table PollutantX
+	lineageTag: 8e6db0ed-86a5-4453-83c3-6fc482d1912e
+
+	column 'Variable X'
+		isNameInferred
+		sourceColumn: [Variable X]
+		sortByColumn: OrderX
+
+	column OrderX
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [OrderX]
+
+	partition PollutantX = calculated
+		mode: import
+		source = DATATABLE ( "Variable X", STRING, "OrderX", INTEGER, { { "AQI", 1 }, { "PM2.5", 2 }, { "PM10", 3 }, { "NO2", 4 }, { "SO2", 5 }, { "CO", 6 }, { "O3", 7 } } )
+

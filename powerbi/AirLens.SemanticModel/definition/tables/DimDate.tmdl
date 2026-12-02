@@ -1,0 +1,60 @@
+/// Calendar over the data range with IMD seasons (same rule as aqi_core/seasons.py).
+table DimDate
+	lineageTag: 536cf985-a3ee-43ab-ba62-fb86afa7d90b
+	dataCategory: Time
+
+	column Date
+		isUnique
+		formatString: yyyy-mm-dd
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	column Month
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+	column MonthName
+		isNameInferred
+		sourceColumn: [MonthName]
+		sortByColumn: Month
+
+	column YearMonth
+		isNameInferred
+		sourceColumn: [YearMonth]
+
+	column Season
+		isNameInferred
+		sourceColumn: [Season]
+		sortByColumn: SeasonOrder
+
+	column SeasonOrder
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [SeasonOrder]
+
+	partition DimDate = calculated
+		mode: import
+		source =
+				VAR StartDay = MIN ( cleaned_air_quality[Date] )
+				VAR EndDay = MAX ( MAX ( cleaned_air_quality[Date] ), MAX ( MAX ( historical_predictions[prediction_date] ), MAX ( aqi_predictions[prediction_date] ) ) )
+				RETURN
+				    ADDCOLUMNS (
+				        CALENDAR ( DATE ( YEAR ( StartDay ), 1, 1 ), DATE ( YEAR ( EndDay ), 12, 31 ) ),
+				        "Year", YEAR ( [Date] ),
+				        "Month", MONTH ( [Date] ),
+				        "MonthName", FORMAT ( [Date], "mmm" ),
+				        "YearMonth", FORMAT ( [Date], "yyyy-mm" ),
+				        "Season", SWITCH ( TRUE (), MONTH ( [Date] ) IN { 12, 1, 2 }, "Winter", MONTH ( [Date] ) IN { 3, 4, 5 }, "Summer", MONTH ( [Date] ) IN { 6, 7, 8, 9 }, "Monsoon", "Post-Monsoon" ),
+				        "SeasonOrder", SWITCH ( TRUE (), MONTH ( [Date] ) IN { 12, 1, 2 }, 1, MONTH ( [Date] ) IN { 3, 4, 5 }, 2, MONTH ( [Date] ) IN { 6, 7, 8, 9 }, 3, 4 )
+				    )
+

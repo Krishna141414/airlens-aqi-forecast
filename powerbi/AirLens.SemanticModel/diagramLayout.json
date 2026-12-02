@@ -10,7 +10,7 @@
       "nodes": [
         {
           "location": {
-            "x": 0,
+            "x": 1988,
             "y": 0
           },
           "nodeIndex": "cleaned_air_quality",
@@ -23,7 +23,7 @@
         },
         {
           "location": {
-            "x": 284,
+            "x": 2272,
             "y": 0
           },
           "nodeIndex": "aqi_predictions",
@@ -36,7 +36,7 @@
         },
         {
           "location": {
-            "x": 568,
+            "x": 2556,
             "y": 0
           },
           "nodeIndex": "city_aqi_summary",
@@ -49,7 +49,7 @@
         },
         {
           "location": {
-            "x": 852,
+            "x": 2840,
             "y": 0
           },
           "nodeIndex": "historical_predictions",
@@ -62,13 +62,117 @@
         },
         {
           "location": {
-            "x": 1136,
+            "x": 3124,
             "y": 26
           },
           "nodeIndex": "model_comparison",
           "nodeLineageTag": "26c28fc7-d88c-4769-91a4-50116a28f83a",
           "size": {
             "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 50
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "13eec6bb-c36b-43c6-a81c-7dee24054609",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 284,
+            "y": 74
+          },
+          "nodeIndex": "DimCategory",
+          "nodeLineageTag": "2cc605df-e958-4c65-80c1-71dbbe9e6a17",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 568,
+            "y": 50
+          },
+          "nodeIndex": "DimCity",
+          "nodeLineageTag": "efcd9d97-f1ce-403b-b6df-89508ea07de1",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 50
+          },
+          "nodeIndex": "DimDate",
+          "nodeLineageTag": "536cf985-a3ee-43ab-ba62-fb86afa7d90b",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136,
+            "y": 50
+          },
+          "nodeIndex": "DimModel",
+          "nodeLineageTag": "16051d44-3267-4040-99b5-1225432ba98e",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420,
+            "y": 86
+          },
+          "nodeIndex": "PollutantX",
+          "nodeLineageTag": "8e6db0ed-86a5-4453-83c3-6fc482d1912e",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704,
+            "y": 86
+          },
+          "nodeIndex": "PollutantY",
+          "nodeLineageTag": "eb766bca-6fb5-4d1b-be54-a1ec0894b7ee",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3408,
+            "y": 74
+          },
+          "nodeIndex": "Pollutant",
+          "nodeLineageTag": "4711cb56-9793-4469-94b9-87213d952266",
+          "size": {
+            "height": 152,
             "width": 234
           },
           "zIndex": 0

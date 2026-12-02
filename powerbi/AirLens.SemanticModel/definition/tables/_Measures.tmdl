@@ -1,0 +1,215 @@
+/// Home table for all measures.
+table _Measures
+	lineageTag: 13eec6bb-c36b-43c6-a81c-7dee24054609
+
+	measure 'Total Records' = COUNTROWS ( cleaned_air_quality )
+		formatString: #,0
+		displayFolder: Air quality
+		lineageTag: 2c433b06-c7e3-4c3c-93d6-a57961037c59
+
+	measure 'Total Cities' = DISTINCTCOUNT ( cleaned_air_quality[City] )
+		formatString: #,0
+		displayFolder: Air quality
+		lineageTag: f5638912-04e1-4e66-a18e-af53e4c99f3b
+
+	measure 'Days With AQI' = COUNT ( cleaned_air_quality[AQI] )
+		formatString: #,0
+		displayFolder: Air quality
+		lineageTag: bc5ee538-42d9-4d59-a7b8-674c66727b79
+
+	measure 'Avg AQI' = AVERAGE ( cleaned_air_quality[AQI] )
+		formatString: #,0.0
+		displayFolder: Air quality
+		lineageTag: 22ac388e-c93b-48d4-8498-212d23babec4
+
+	measure 'Max AQI' = MAX ( cleaned_air_quality[AQI] )
+		formatString: #,0
+		displayFolder: Air quality
+		lineageTag: ecc16338-91be-43f1-b4bf-d6318d55ded7
+
+	measure 'Min AQI' = MIN ( cleaned_air_quality[AQI] )
+		formatString: #,0
+		displayFolder: Air quality
+		lineageTag: 38cf0eb3-e206-4474-b9fc-3597a5c67254
+
+	measure '% Days by Category' = DIVIDE ( COUNTROWS ( cleaned_air_quality ), CALCULATE ( COUNTROWS ( cleaned_air_quality ), REMOVEFILTERS ( DimCategory ), REMOVEFILTERS ( cleaned_air_quality[AQI_Category] ) ) )
+		formatString: 0.0%
+		displayFolder: Air quality
+		lineageTag: 14d75c27-ef9f-430b-b61a-13190b1f5fd3
+
+	measure 'Avg AQI Category' = VAR v = ROUND ( [Avg AQI], 0 ) RETURN SWITCH ( TRUE (), ISBLANK ( [Avg AQI] ) || v < 0, "Unavailable", v <= 50, "Good", v <= 100, "Satisfactory", v <= 200, "Moderate", v <= 300, "Poor", v <= 400, "Very Poor", v <= 500, "Severe", "Beyond scale (>500)" )
+		displayFolder: Air quality
+		lineageTag: 5b171eee-c1f9-436a-a628-4711c86d4cbf
+
+	measure 'Avg AQI Colour' = SWITCH ( [Avg AQI Category], "Good", "#2E9E4F", "Satisfactory", "#9BCB4C", "Moderate", "#F2D13A", "Poor", "#F28C28", "Very Poor", "#E5403A", "Severe", "#8E1B2E", "Beyond scale (>500)", "#5A0F1C", "#6B7280" )
+		displayFolder: Colours
+		lineageTag: e0e9971e-70ef-4e9e-92fe-32668a617654
+
+	measure 'Category Colour' = SWITCH ( SELECTEDVALUE ( DimCategory[AQI_Category] ), "Good", "#2E9E4F", "Satisfactory", "#9BCB4C", "Moderate", "#F2D13A", "Poor", "#F28C28", "Very Poor", "#E5403A", "Severe", "#8E1B2E", "Beyond scale (>500)", "#5A0F1C", "#6B7280" )
+		displayFolder: Colours
+		lineageTag: 7e33665e-77ab-47c8-8c97-b20c9aa51c17
+
+	measure 'Avg PM2.5' = AVERAGE ( cleaned_air_quality[PM2.5] )
+		formatString: #,0.0
+		displayFolder: Pollutants
+		lineageTag: 3c7ebd33-8230-4a3f-bb53-06eed027923c
+
+	measure 'Avg PM10' = AVERAGE ( cleaned_air_quality[PM10] )
+		formatString: #,0.0
+		displayFolder: Pollutants
+		lineageTag: a33daf3f-e885-4744-938d-e181301cc831
+
+	measure 'Avg NO2' = AVERAGE ( cleaned_air_quality[NO2] )
+		formatString: #,0.0
+		displayFolder: Pollutants
+		lineageTag: 3262dc46-4da3-4852-a3b1-30e0d6bb73e9
+
+	measure 'Avg SO2' = AVERAGE ( cleaned_air_quality[SO2] )
+		formatString: #,0.0
+		displayFolder: Pollutants
+		lineageTag: 4f6c7719-ec43-4333-8a16-018721f120fe
+
+	measure 'Avg CO' = AVERAGE ( cleaned_air_quality[CO] )
+		formatString: #,0.00
+		displayFolder: Pollutants
+		lineageTag: ed2c21ad-575b-40a5-a37d-3e72578e393c
+
+	measure 'Avg O3' = AVERAGE ( cleaned_air_quality[O3] )
+		formatString: #,0.0
+		displayFolder: Pollutants
+		lineageTag: 3d71699f-5dac-4122-9738-c10012785bea
+
+	measure 'PM2.5 Days' = COUNT ( cleaned_air_quality[PM2.5] )
+		formatString: #,0
+		displayFolder: Pollutants
+		lineageTag: 3074e2cb-e10a-4aac-a6a9-afb5c591d640
+
+	measure 'PM10 Days' = COUNT ( cleaned_air_quality[PM10] )
+		formatString: #,0
+		displayFolder: Pollutants
+		lineageTag: 186f3042-4b7c-4b93-b28b-9cb8d11bcaf1
+
+	/// Pearson correlation over days where both readings exist.
+	measure Correlation =
+			VAR vx = SELECTEDVALUE ( PollutantX[Variable X] )
+			VAR vy = SELECTEDVALUE ( PollutantY[Variable Y] )
+			VAR Pairs =
+			    FILTER (
+			        SELECTCOLUMNS (
+			            cleaned_air_quality,
+			            "@x", SWITCH ( vx, "AQI", cleaned_air_quality[AQI], "PM2.5", cleaned_air_quality[PM2.5], "PM10", cleaned_air_quality[PM10], "NO2", cleaned_air_quality[NO2], "SO2", cleaned_air_quality[SO2], "CO", cleaned_air_quality[CO], "O3", cleaned_air_quality[O3] ),
+			            "@y", SWITCH ( vy, "AQI", cleaned_air_quality[AQI], "PM2.5", cleaned_air_quality[PM2.5], "PM10", cleaned_air_quality[PM10], "NO2", cleaned_air_quality[NO2], "SO2", cleaned_air_quality[SO2], "CO", cleaned_air_quality[CO], "O3", cleaned_air_quality[O3] )
+			        ),
+			        NOT ISBLANK ( [@x] ) && NOT ISBLANK ( [@y] )
+			    )
+			VAR n = COUNTROWS ( Pairs )
+			VAR sx = SUMX ( Pairs, [@x] )
+			VAR sy = SUMX ( Pairs, [@y] )
+			VAR sxy = SUMX ( Pairs, [@x] * [@y] )
+			VAR sxx = SUMX ( Pairs, [@x] * [@x] )
+			VAR syy = SUMX ( Pairs, [@y] * [@y] )
+			RETURN
+			    IF ( n > 2, DIVIDE ( n * sxy - sx * sy, SQRT ( n * sxx - sx * sx ) * SQRT ( n * syy - sy * sy ) ) )
+		formatString: 0.00
+		displayFolder: Pollutants
+		lineageTag: 7abe5365-e3a2-43ed-a644-62f50778d05b
+
+	/// As exported by the notebook; blank unless one model and one split are in context.
+	measure MAE = IF ( HASONEVALUE ( model_comparison[model] ) && HASONEVALUE ( model_comparison[split] ), SELECTEDVALUE ( model_comparison[MAE] ) )
+		formatString: #,0.00
+		displayFolder: Model metrics
+		lineageTag: 94a8f502-b2f4-44a2-bde1-961d98c81f24
+
+	/// As exported by the notebook; blank unless one model and one split are in context.
+	measure RMSE = IF ( HASONEVALUE ( model_comparison[model] ) && HASONEVALUE ( model_comparison[split] ), SELECTEDVALUE ( model_comparison[RMSE] ) )
+		formatString: #,0.00
+		displayFolder: Model metrics
+		lineageTag: 8006964c-3043-4ca9-8adf-6bb5621262bd
+
+	/// As exported by the notebook; blank unless one model and one split are in context.
+	measure R² = IF ( HASONEVALUE ( model_comparison[model] ) && HASONEVALUE ( model_comparison[split] ), SELECTEDVALUE ( model_comparison[R2] ) )
+		formatString: 0.000
+		displayFolder: Model metrics
+		lineageTag: dcf4d22c-3316-4c19-9372-99bc528cb3a9
+
+	measure 'Test MAE' = CALCULATE ( [MAE], model_comparison[split] = "test" )
+		formatString: #,0.00
+		displayFolder: Model metrics
+		lineageTag: 9ccb924a-8b1f-4565-97f1-edff1ed2c1f6
+
+	measure 'Test RMSE' = CALCULATE ( [RMSE], model_comparison[split] = "test" )
+		formatString: #,0.00
+		displayFolder: Model metrics
+		lineageTag: 696688e5-535b-418b-9a9a-01ab6a65ed88
+
+	measure 'Test R²' = CALCULATE ( [R²], model_comparison[split] = "test" )
+		formatString: 0.000
+		displayFolder: Model metrics
+		lineageTag: f67e25b7-e93f-41cb-892e-397eb9559b4c
+
+	/// The honest reference: tomorrow = today.
+	measure 'Baseline Test RMSE' = CALCULATE ( SELECTEDVALUE ( model_comparison[RMSE] ), REMOVEFILTERS ( DimModel ), REMOVEFILTERS ( model_comparison ), model_comparison[model] = "Persistence baseline", model_comparison[split] = "test" )
+		formatString: #,0.00
+		displayFolder: Model metrics
+		lineageTag: 9a3a9961-df46-4ddf-94d3-131b7cbf931c
+
+	/// Chosen by lowest validation RMSE in the notebook.
+	measure 'Best Model Name' = CALCULATE ( SELECTEDVALUE ( model_comparison[model] ), REMOVEFILTERS ( DimModel ), REMOVEFILTERS ( model_comparison ), model_comparison[is_best] = TRUE (), model_comparison[split] = "validation" )
+		displayFolder: Model metrics
+		lineageTag: 1a935b67-8626-4523-9002-113c4823edf9
+
+	measure 'Best Model Test RMSE' = CALCULATE ( SELECTEDVALUE ( model_comparison[RMSE] ), REMOVEFILTERS ( DimModel ), REMOVEFILTERS ( model_comparison ), model_comparison[is_best] = TRUE (), model_comparison[split] = "test" )
+		formatString: #,0.00
+		displayFolder: Model metrics
+		lineageTag: 06a70156-1466-43b7-b47a-c855072fe2a8
+
+	/// Mean of predicted minus actual: positive means over-forecasting.
+	measure 'Forecast Error' = AVERAGE ( historical_predictions[error] )
+		formatString: +#,0.0;-#,0.0;0.0
+		displayFolder: Forecast errors
+		lineageTag: eb1d4823-107e-45f7-827c-b6d552784041
+
+	measure 'Abs Error' = AVERAGE ( historical_predictions[abs_error] )
+		formatString: #,0.0
+		displayFolder: Forecast errors
+		lineageTag: fa87fe9f-7fd9-421b-8378-0a375cf79535
+
+	measure 'Forecast RMSE' = SQRT ( AVERAGEX ( historical_predictions, historical_predictions[error] ^ 2 ) )
+		formatString: #,0.0
+		displayFolder: Forecast errors
+		lineageTag: b4ee1c32-ad52-4753-b4dd-fd35a2d6e298
+
+	measure 'Avg Predicted AQI' = AVERAGE ( historical_predictions[predicted_aqi] )
+		formatString: #,0
+		displayFolder: Forecast errors
+		lineageTag: 359c4ad5-0b6e-4edb-a3ca-89179b360e63
+
+	measure 'Avg Actual AQI' = AVERAGE ( historical_predictions[actual_aqi] )
+		formatString: #,0
+		displayFolder: Forecast errors
+		lineageTag: 88ade924-7782-4969-b4c8-07de1b57a7ad
+
+	measure 'Category Hit Rate' = DIVIDE ( COUNTROWS ( FILTER ( historical_predictions, historical_predictions[predicted_category] = historical_predictions[actual_category] ) ), COUNTROWS ( historical_predictions ) )
+		formatString: 0.0%
+		displayFolder: Forecast errors
+		lineageTag: 25dac459-4525-4d31-9acd-6526c5c907ba
+
+	measure 'Generated Forecasts' = COUNTROWS ( aqi_predictions )
+		formatString: #,0
+		displayFolder: App forecasts
+		lineageTag: 5e8666af-d6f9-41bb-902b-195e56fcba8d
+
+	measure 'Avg Generated Forecast' = AVERAGE ( aqi_predictions[predicted_aqi] )
+		formatString: #,0
+		displayFolder: App forecasts
+		lineageTag: 8f1d0ccb-0f3c-44a1-818b-a5b4e139e61b
+
+	column Placeholder
+		isHidden
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Placeholder", BLANK () )
+

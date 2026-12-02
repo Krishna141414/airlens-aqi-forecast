@@ -1,0 +1,23 @@
+/// CPCB AQI bands in their natural order.
+table DimCategory
+	lineageTag: 2cc605df-e958-4c65-80c1-71dbbe9e6a17
+
+	column AQI_Category
+		isNameInferred
+		sourceColumn: [AQI_Category]
+		sortByColumn: CategoryOrder
+
+	column CategoryOrder
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [CategoryOrder]
+
+	column 'AQI Range'
+		isNameInferred
+		sourceColumn: [AQI Range]
+
+	partition DimCategory = calculated
+		mode: import
+		source = DATATABLE ( "AQI_Category", STRING, "CategoryOrder", INTEGER, "AQI Range", STRING, { { "Good", 1, "0-50" }, { "Satisfactory", 2, "51-100" }, { "Moderate", 3, "101-200" }, { "Poor", 4, "201-300" }, { "Very Poor", 5, "301-400" }, { "Severe", 6, "401-500" }, { "Beyond scale (>500)", 7, ">500" }, { "Unavailable", 8, "no reading" } } )
+

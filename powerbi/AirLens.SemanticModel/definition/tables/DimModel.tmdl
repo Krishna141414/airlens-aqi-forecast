@@ -1,0 +1,12 @@
+/// Models plus the persistence baseline; one Model slicer filters every model table.
+table DimModel
+	lineageTag: 16051d44-3267-4040-99b5-1225432ba98e
+
+	column Model
+		isNameInferred
+		sourceColumn: [Model]
+
+	partition DimModel = calculated
+		mode: import
+		source = DISTINCT ( UNION ( SELECTCOLUMNS ( model_comparison, "Model", model_comparison[model] ), SELECTCOLUMNS ( historical_predictions, "Model", historical_predictions[model] ), SELECTCOLUMNS ( aqi_predictions, "Model", aqi_predictions[model] ) ) )
+

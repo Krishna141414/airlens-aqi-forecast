@@ -13,10 +13,6 @@ relationship b5c5cd7a-350a-4ff3-b12c-054c3cf3fb91
 	fromColumn: aqi_predictions.created_at
 	toColumn: LocalDateTable_372ae6b4-2bab-4f8a-9aac-7fea2f8e745b.Date
 
-relationship AutoDetected_bae2b7d1-9f87-4b1b-a696-030683cbd832
-	fromColumn: aqi_predictions.city
-	toColumn: city_aqi_summary.city
-
 relationship 2327c378-02c7-48f6-9f87-921d4a4bbf37
 	joinOnDateBehavior: datePartOnly
 	fromColumn: historical_predictions.origin_date
@@ -27,7 +23,47 @@ relationship d6cbec01-18ff-4e29-ba4e-ffe190d9e4e1
 	fromColumn: historical_predictions.prediction_date
 	toColumn: LocalDateTable_6bfb4c0b-e17a-4e8c-900e-efce9bea8cec.Date
 
-relationship AutoDetected_03e76def-6ed5-48fd-8ddd-e244f8a02666
+relationship cleaned_date
+	fromColumn: cleaned_air_quality.Date
+	toColumn: DimDate.Date
+
+relationship historical_date
+	fromColumn: historical_predictions.prediction_date
+	toColumn: DimDate.Date
+
+relationship app_date
+	fromColumn: aqi_predictions.prediction_date
+	toColumn: DimDate.Date
+
+relationship cleaned_city
+	fromColumn: cleaned_air_quality.City
+	toColumn: DimCity.City
+
+relationship summary_city
+	fromColumn: city_aqi_summary.city
+	toColumn: DimCity.City
+
+relationship historical_city
 	fromColumn: historical_predictions.city
-	toColumn: city_aqi_summary.city
+	toColumn: DimCity.City
+
+relationship app_city
+	fromColumn: aqi_predictions.city
+	toColumn: DimCity.City
+
+relationship cleaned_category
+	fromColumn: cleaned_air_quality.AQI_Category
+	toColumn: DimCategory.AQI_Category
+
+relationship comparison_model
+	fromColumn: model_comparison.model
+	toColumn: DimModel.Model
+
+relationship historical_model
+	fromColumn: historical_predictions.model
+	toColumn: DimModel.Model
+
+relationship app_model
+	fromColumn: aqi_predictions.model
+	toColumn: DimModel.Model
 
