@@ -19,9 +19,9 @@
           <td>{% if u.active %}Active{% else %}<span class="status-missing">Deactivated</span>{% endif %}</td>
           <td>
             {% if u.id != current_user.id %}
-            <form method="post" action="{{ url_for('admin.toggle_user', uid=u.id) }}">
+            <form method="post" action="{{ url_for('admin.toggle_user', uid=u.id) }}"{% if u.active %} data-confirm="Deactivate {{ u.name }}? They can’t log in until you activate the account again."{% endif %}>
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-ghost btn-sm">{{ 'Deactivate' if u.active else 'Activate' }}</button>
+              <button type="submit" class="btn btn-ghost btn-sm">{{ 'Deactivate' if u.active else 'Activate' }}<span class="visually-hidden"> {{ u.name }}</span></button>
             </form>
             {% else %}<span class="text-2">You</span>{% endif %}
           </td>

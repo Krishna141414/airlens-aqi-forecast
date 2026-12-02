@@ -34,6 +34,7 @@ function syncToggles() {
 
 function setTheme(theme) {
   root.dataset.bsTheme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
   try { localStorage.setItem('airlens-theme', theme); } catch { /* storage blocked: theme still applies */ }
   syncToggles();
   window.dispatchEvent(new CustomEvent('airlens:theme', { detail: theme }));
@@ -98,6 +99,31 @@ function enhance(scope = document) {
   toasts(scope);
 }
 
+/* ---------- Forms: confirm, busy state, focus the first error ---------- */
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) { e.preventDefault(); return; }
+  const btn = e.submitter;
+  if (!btn?.dataset.busyLabel) return;
+  btn.setAttribute('aria-busy', 'true');
+  btn.dataset.label = btn.innerHTML;
+  btn.textContent = btn.dataset.busyLabel;
+});
+// Back/forward cache restores the page as it was left, so undo the busy state.
+window.addEventListener('pageshow', () => document.querySelectorAll('[data-label][aria-busy]').forEach((b) => {
+  b.innerHTML = b.dataset.label;
+  b.removeAttribute('aria-busy');
+}));
+
 syncToggles();
 enhance();
-document.body.addEventListener('htmx:afterSwap', (e) => enhance(e.target));
+document.querySelector('[aria-invalid="true"]')?.focus();
+document.body.addEventListener('htmx:afterSwap', (e) => {
+  enhance(e.target);
+  // Filters swap whole result blocks; tell screen readers in one short line instead of reading them all out.
+  const status = document.getElementById('results-status');
+  if (status && e.target.matches('.results:not([aria-live])')) {
+    status.textContent = '';
+    requestAnimationFrame(() => { status.textContent = 'Results updated.'; });
+  }
+});

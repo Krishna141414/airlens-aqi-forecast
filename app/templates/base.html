@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B0D10">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="description" content="{% block description %}AirLens: daily air quality for Indian cities from 2015 to July 2020, with next-day AQI forecasts.{% endblock %}">
   <title>{% block title %}AirLens{% endblock %}{% if self.title() != 'AirLens' %} | AirLens{% endif %}</title>
   {# Inline and first: Chrome decides whether a page opted in before a large stylesheet has been parsed. #}
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>try{var t=localStorage.getItem("airlens-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-bs-theme",t);}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("airlens-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-bs-theme",t);if(t==="light")document.querySelector("meta[name=theme-color]").content="#F0EEE9";}catch(e){}</script>
   <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ asset('dist/app.css') }}">
   {% block head %}{% endblock %}
@@ -18,6 +19,7 @@
   <div class="haze" aria-hidden="true"></div>
   {% block canvas %}{% endblock %}
   {% block body %}{% endblock %}
+  <p class="visually-hidden" role="status" id="results-status"></p>
   {% block toasts %}
   <div class="toast-stack" aria-live="polite">{% include "partials/flashes.html" %}</div>
   {% endblock %}

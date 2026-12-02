@@ -14,13 +14,15 @@
 {% set attrs = {"class": "form-control" ~ (" is-invalid" if f.errors else "")} %}
 {% if type %}{% set _ = attrs.update({"type": type}) %}{% endif %}
 {% if autocomplete %}{% set _ = attrs.update({"autocomplete": autocomplete}) %}{% endif %}
-{% if hint %}{% set _ = attrs.update({"aria-describedby": f.id ~ "-hint"}) %}{% endif %}
+{% if type == "email" %}{% set _ = attrs.update({"spellcheck": "false", "autocapitalize": "none"}) %}{% endif %}
+{% set described = ([f.id ~ "-error"] if f.errors else []) + ([f.id ~ "-hint"] if hint else []) %}
+{% if described %}{% set _ = attrs.update({"aria-describedby": described|join(" ")}) %}{% endif %}
 {% if f.errors %}{% set _ = attrs.update({"aria-invalid": "true"}) %}{% endif %}
 <div class="mb-3">
   {{ f.label(class="form-label") }}
   {{ f(**attrs) }}
   {% if hint %}<div class="form-hint" id="{{ f.id }}-hint">{{ hint }}</div>{% endif %}
-  {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  {% if f.errors %}<div class="invalid-feedback d-block" id="{{ f.id }}-error">{{ f.errors|join(" ") }}</div>{% endif %}
 </div>
 {%- endmacro %}
 

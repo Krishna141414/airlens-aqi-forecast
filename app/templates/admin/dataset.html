@@ -9,10 +9,11 @@
     {{ form.hidden_tag() }}
     <div class="field">
       {{ form.file.label(class="form-label") }}
-      {{ form.file(class="form-control" ~ (" is-invalid" if form.file.errors else ""), accept=".csv") }}
-      {% for e in form.file.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      {% set invalid = {"aria-invalid": "true", "aria-describedby": "file-error"} if form.file.errors else {} %}
+      {{ form.file(class="form-control" ~ (" is-invalid" if form.file.errors else ""), accept=".csv", **invalid) }}
+      {% if form.file.errors %}<div class="invalid-feedback d-block" id="file-error">{{ form.file.errors|join(" ") }}</div>{% endif %}
     </div>
-    <div class="field field-actions"><button type="submit" class="btn btn-primary"><i class="ti ti-upload" aria-hidden="true"></i>Import</button></div>
+    <div class="field field-actions"><button type="submit" class="btn btn-primary" data-busy-label="Importing…"><i class="ti ti-upload" aria-hidden="true"></i>Import</button></div>
   </form>
 {{ panel_close() }}
 

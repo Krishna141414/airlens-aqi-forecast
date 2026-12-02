@@ -68,6 +68,9 @@
 
 /* ---------- Base ---------- */
 html, body { overflow-x: clip; }
+html { scroll-padding-top: 5rem; } /* sticky bars never cover the focused element */
+a, button, input, select, label, summary { touch-action: manipulation; }
+.dropdown-menu, .table-wrap { overscroll-behavior-x: contain; }
 /* Tabler fixes body at 100% height; sticky bars need a body as tall as its content */
 html, body { height: auto; }
 body { min-height: 100svh; }
