@@ -30,7 +30,7 @@
         },
         {
           "name": "Actual vs Predicted Title",
-          "expression": "\"Actual vs predicted next-day AQI, test period: \" & IF ( HASONEVALUE ( 'DimModel'[Model] ), SELECTEDVALUE ( 'DimModel'[Model] ), [Best Model Name] & \" (best model)\" )",
+          "expression": "\"Actual vs predicted next-day AQI: \" & IF ( HASONEVALUE ( 'DimModel'[Model] ), SELECTEDVALUE ( 'DimModel'[Model] ), [Best Model Name] & \" (best model)\" )",
           "dataType": "Text"
         },
         {

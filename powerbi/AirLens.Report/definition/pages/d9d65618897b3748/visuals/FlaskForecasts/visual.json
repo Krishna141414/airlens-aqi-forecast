@@ -100,7 +100,21 @@
         }
       }
     },
-    "objects": {},
+    "objects": {
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
@@ -152,10 +166,10 @@
     }
   },
   "position": {
-    "x": 1178,
-    "y": 680,
-    "width": 710,
-    "height": 376,
+    "x": 751,
+    "y": 450,
+    "width": 513,
+    "height": 254,
     "z": 0,
     "tabOrder": 0
   },

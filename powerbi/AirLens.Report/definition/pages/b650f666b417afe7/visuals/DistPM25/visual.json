@@ -107,7 +107,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Days per PM2.5 level (µg/m³, last is 300+)'"
+                  "Value": "'Days by PM2.5 (µg/m³, last 300+)'"
                 }
               }
             }
@@ -130,10 +130,10 @@
     }
   },
   "position": {
-    "x": 32,
-    "y": 156,
-    "width": 452,
-    "height": 442,
+    "x": 16,
+    "y": 84,
+    "width": 303,
+    "height": 280,
     "z": 0,
     "tabOrder": 0
   },

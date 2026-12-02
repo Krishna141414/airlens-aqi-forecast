@@ -19,7 +19,7 @@
                 }
               },
               "nativeQueryRef": "Best Model Name",
-              "displayName": "Best model (lowest validation RMSE)"
+              "displayName": "Best model (validation RMSE)"
             }
           ]
         }
@@ -48,7 +48,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "18D"
                 }
               }
             }
@@ -62,10 +62,10 @@
     "drillFilterOtherVisuals": true
   },
   "position": {
-    "x": 32,
-    "y": 156,
-    "width": 358,
-    "height": 120,
+    "x": 16,
+    "y": 84,
+    "width": 240,
+    "height": 88,
     "z": 0,
     "tabOrder": 0
   },

@@ -182,7 +182,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Test MAE and RMSE by model (lower is better)'"
+                  "Value": "'Test MAE and RMSE (lower is better)'"
                 }
               }
             }
@@ -205,10 +205,10 @@
     }
   },
   "position": {
-    "x": 1272,
-    "y": 292,
-    "width": 616,
-    "height": 372,
+    "x": 646,
+    "y": 184,
+    "width": 303,
+    "height": 254,
     "z": 0,
     "tabOrder": 0
   },

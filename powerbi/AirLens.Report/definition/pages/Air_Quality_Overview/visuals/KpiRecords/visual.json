@@ -45,10 +45,10 @@
     "drillFilterOtherVisuals": true
   },
   "position": {
-    "x": 32,
-    "y": 156,
-    "width": 358,
-    "height": 120,
+    "x": 16,
+    "y": 84,
+    "width": 240,
+    "height": 88,
     "z": 0,
     "tabOrder": 0
   },

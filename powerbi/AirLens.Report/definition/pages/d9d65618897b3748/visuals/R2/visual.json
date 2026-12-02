@@ -134,7 +134,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Test R² by model (higher is better)'"
+                  "Value": "'Test R² (higher is better)'"
                 }
               }
             }
@@ -157,10 +157,10 @@
     }
   },
   "position": {
-    "x": 32,
-    "y": 680,
-    "width": 410,
-    "height": 376,
+    "x": 961,
+    "y": 184,
+    "width": 303,
+    "height": 254,
     "z": 0,
     "tabOrder": 0
   },

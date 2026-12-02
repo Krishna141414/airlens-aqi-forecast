@@ -217,7 +217,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Gases by season (µg/m³, CO in mg/m³)'"
+                  "Value": "'Gases by season (µg/m³, CO mg/m³)'"
                 }
               }
             }
@@ -240,10 +240,10 @@
     }
   },
   "position": {
-    "x": 1436,
-    "y": 156,
-    "width": 452,
-    "height": 442,
+    "x": 961,
+    "y": 84,
+    "width": 303,
+    "height": 280,
     "z": 0,
     "tabOrder": 0
   },

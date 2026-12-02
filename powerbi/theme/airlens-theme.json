@@ -45,72 +45,72 @@
   "textClasses": {
     "title": {
       "fontFace": "Segoe UI Semibold",
-      "fontSize": 15,
+      "fontSize": 12,
       "color": "#E9EEF5"
     },
     "header": {
       "fontFace": "Segoe UI Semibold",
-      "fontSize": 13,
+      "fontSize": 12,
       "color": "#E9EEF5"
     },
     "label": {
       "fontFace": "Segoe UI",
-      "fontSize": 12,
+      "fontSize": 9,
       "color": "#8A96A8"
     },
     "boldLabel": {
       "fontFace": "Segoe UI Semibold",
-      "fontSize": 12,
+      "fontSize": 9,
       "color": "#E9EEF5"
     },
     "dataTitle": {
       "fontFace": "Segoe UI",
-      "fontSize": 12,
+      "fontSize": 9,
       "color": "#8A96A8"
     },
     "callout": {
       "fontFace": "Cambria",
-      "fontSize": 36,
+      "fontSize": 24,
       "color": "#E9EEF5"
     },
     "largeTitle": {
       "fontFace": "Cambria",
-      "fontSize": 28,
+      "fontSize": 18,
       "color": "#E9EEF5"
     },
     "largeLabel": {
       "fontFace": "Segoe UI Semibold",
-      "fontSize": 13,
+      "fontSize": 10,
       "color": "#E9EEF5"
     },
     "largeLightLabel": {
       "fontFace": "Segoe UI",
-      "fontSize": 13,
+      "fontSize": 10,
       "color": "#8A96A8"
     },
     "lightLabel": {
       "fontFace": "Segoe UI",
-      "fontSize": 12,
+      "fontSize": 9,
       "color": "#8A96A8"
     },
     "semiboldLabel": {
       "fontFace": "Segoe UI Semibold",
-      "fontSize": 12,
+      "fontSize": 9,
       "color": "#E9EEF5"
     },
     "smallDataLabel": {
       "fontFace": "Segoe UI",
-      "fontSize": 11,
+      "fontSize": 9,
       "color": "#8A96A8"
     },
     "smallLabel": {
       "fontFace": "Segoe UI",
-      "fontSize": 11,
+      "fontSize": 9,
       "color": "#8A96A8"
     },
     "smallLightLabel": {
       "fontFace": "Segoe UI",
-      "fontSize": 11,
+      "fontSize": 9,
       "color": "#8A96A8"
     }
   },
@@ -130,7 +130,7 @@
                 "color": "#273140"
               }
             },
-            "radius": 12,
+            "radius": 8,
             "width": 1
           }
         ],
@@ -148,6 +148,7 @@
         "title": [
           {
             "fontFamily": "Segoe UI Semibold",
+            "fontSize": 12,
             "fontColor": {
               "solid": {
                 "color": "#E9EEF5"
@@ -157,6 +158,7 @@
         ],
         "subTitle": [
           {
+            "fontSize": 9,
             "fontColor": {
               "solid": {
                 "color": "#8A96A8"

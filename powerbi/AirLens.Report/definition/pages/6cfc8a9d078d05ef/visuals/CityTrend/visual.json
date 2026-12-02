@@ -92,7 +92,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Monthly mean AQI for the cities selected'"
+                  "Value": "'Monthly mean AQI, cities picked'"
                 }
               }
             }
@@ -115,10 +115,10 @@
     }
   },
   "position": {
-    "x": 1016,
-    "y": 796,
-    "width": 872,
-    "height": 260,
+    "x": 961,
+    "y": 396,
+    "width": 303,
+    "height": 308,
     "z": 0,
     "tabOrder": 0
   },

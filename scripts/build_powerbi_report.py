@@ -1,8 +1,8 @@
 """Builds the four AirLens report pages (BUILD_PROMPT 4.5) entirely through the pbir CLI.
 
-Usage (repo root, report open or closed in Desktop):
+Usage (repo root, Power BI Desktop closed):
     .venv\\Scripts\\python.exe scripts\\build_powerbi_report.py [measures overview city pollutant ml names]
-Each named page is emptied and rebuilt, so the script can be re-run. Then: pbir desktop refresh.
+Each named page is emptied and rebuilt, so the script can be re-run. Then: scripts\\check_powerbi_layout.py.
 """
 from __future__ import annotations
 
@@ -16,13 +16,26 @@ ROOT = Path(__file__).resolve().parents[1]
 PBI = ROOT / "powerbi"
 PBIR = Path(os.environ["APPDATA"]) / "Python" / "Python312" / "Scripts" / "pbir.exe"
 R = "AirLens.Report"
-DENEB = "deneb7E15AEF80B9E4D4F8E12924291ECE89A"
 
-# One grid for every page: 1920 wide, 32 margin, 16 gap.
-W, M, G = 1920, 32, 16
-IN = W - 2 * M
-TOP = 156  # content starts below the header strip (title, slicers, page navigator)
-KPI_H = 120
+# One grid for every page: 1280 x 720, 16 margin, 12 gap, 12 columns of 93 (12 * 93 + 11 * 12 = 1248 = 1280 - 2 * 16).
+W, H, M, G = 1280, 720, 16, 12
+IN, COL = W - 2 * M, 93
+HEADER_H = 56  # header strip: title tile and slicers
+TOP = M + HEADER_H + G
+BOTTOM = H - M
+KPI_H = 88
+ROW2 = TOP + KPI_H + G
+
+
+def span(n: int) -> int:
+    return n * COL + (n - 1) * G
+
+
+def cx(col: int) -> int:
+    """Left edge of a column, 0 to 11."""
+    return M + col * (COL + G)
+
+
 ACCENT, TEXT, TEXT2 = "#40E0FF", "#E9EEF5", "#8A96A8"
 SURFACE, SURFACE2, BORDER = "#151A21", "#1B222C", "#273140"
 AQI = {
@@ -41,7 +54,7 @@ MEASURES = [
     ("Abs Error (picked or best model)", "Double", "#,0.0",
      "IF ( HASONEVALUE ( 'DimModel'[Model] ), [Abs Error], VAR b = [Best Model Name] RETURN CALCULATE ( [Abs Error], 'DimModel'[Model] = b ) )"),
     # Report-level measures must not call each other (Desktop then fails to fetch the visual), hence the repetition.
-    ("Actual vs Predicted Title", "Text", None, f"\"Actual vs predicted next-day AQI, test period: \" & {MODEL_IN_VIEW}"),
+    ("Actual vs Predicted Title", "Text", None, f"\"Actual vs predicted next-day AQI: \" & {MODEL_IN_VIEW}"),
     ("City Error Title", "Text", None, f"\"Mean absolute error by city: \" & {MODEL_IN_VIEW}"),
     ("Avg AQI Ink", "Text", None, "IF ( [Avg AQI] > 300, \"#F7F3EE\", \"#0B0D10\" )"),
 ]
@@ -57,20 +70,18 @@ def pbir(*args: str, check: bool = True) -> str:
 
 
 class Page:
-    def __init__(self, title: str, height: int = 1080):
+    def __init__(self, title: str):
         self.path = f"{R}/{title}.Page"
         self.title = title
-        self.height = height
 
     def reset(self) -> "Page":
         if self.title not in pbir("ls", R):
             pbir("add", "page", self.path, "-n", self.title)
-        for v in self.visuals():  # new pages come with a default title box; Deneb is kept because pbir cannot re-add it
-            if v["type"] != DENEB:
-                pbir("rm", f"{self.path}/{v['id']}.Visual", "-f")
+        for v in self.visuals():  # new pages come with a default title box
+            pbir("rm", f"{self.path}/{v['id']}.Visual", "-f")
         for f in json.loads(pbir("ls", self.path, "--json"))["filters"]:
             pbir("rm", f"{self.path}/filter:{f['name']}", "-f")
-        pbir("pages", "resize", self.path, "--width", W, "--height", self.height)
+        pbir("pages", "resize", self.path, "--width", W, "--height", H)
         return self
 
     def visuals(self) -> list[dict]:
@@ -88,12 +99,12 @@ class Page:
             try:
                 pbir("visuals", "bind", v, "-a", d)
             except RuntimeError as e:
-                # DimDate.Month Start: pbir reads the saved model files, which lag behind an unsaved Desktop model.
-                if "relationship path" not in str(e) and "Month Start" not in d:
+                if "relationship path" not in str(e):
                     raise
                 pbir("visuals", "bind", v, "-a", d, "--no-validate", "--type", "Measure" if "_Measures." in d else "Column")
         if vtype in ("tableEx", "pivotTable"):
             pbir("visuals", "header", v, "--no-show")
+            pbir("set", f"{v}.grid.rowPadding", "--value", 1)
         if vtype == "cardVisual":  # the container already draws the 1px border
             pbir("set", f"{v}.outline.default.show", "--value", "false")
         for k, val in (props or {}).items():
@@ -101,27 +112,23 @@ class Page:
         return v
 
     def header(self, slicers: list[tuple[str, str, str]]) -> None:
+        """Title tile on the left, slicers in two-column tiles on the right, all in one strip."""
         pbir("add", "title", self.path, self.title)
         t = f"{self.path}/Title.Visual"
-        pbir("visuals", "position", t, "--x", M - 8, "--y", 20, "--width", 600, "--height", 76)
-        run = {"value": self.title, "textStyle": {"fontFamily": "Cambria", "fontSize": "28pt", "color": TEXT}}
+        free = 12 - 2 * len(slicers)
+        pbir("visuals", "position", t, "--x", M, "--y", M, "--width", span(free), "--height", HEADER_H)
+        pbir("visuals", "background", t, "--show", "--color", SURFACE)
+        pbir("visuals", "border", t, "--show", "--color", BORDER)
+        pbir("visuals", "padding", t, "--top", 8, "--left", 8)
+        run = {"value": self.title, "textStyle": {"fontFamily": "Cambria", "fontSize": "18pt", "color": TEXT}}
         pbir("set", f"{t}.general.paragraphs", "--json", json.dumps([{"textRuns": [run]}]))
-        sw = (1240 - 3 * G) / 4
-        x0 = W - M - (len(slicers) * sw + (len(slicers) - 1) * G)
         for i, (name, field, label) in enumerate(slicers):
             mode = "Between" if name == "PredictionDate" else "Dropdown"
-            v = self.add("slicer", f"Slicer{name}", x0 + i * (sw + G), 20, sw, 76, [f"Values:{field}"], props={"data.mode": mode})
+            v = self.add("slicer", f"Slicer{name}", cx(free + 2 * i), M, span(2), HEADER_H, [f"Values:{field}"], props={"data.mode": mode})
             pbir("set", f"{v}.header.text", "--value", label)
-        nav = self.add("pageNavigator", "PageNav", M, 106, 1000, 36)
-        for prop, value in {
-            "fill.default.fillColor": SURFACE, "fill.id(hover).fillColor": SURFACE2, "fill.id(press).fillColor": SURFACE2, "fill.id(selected).fillColor": SURFACE2,
-            "text.default.fontColor": TEXT2, "text.id(hover).fontColor": TEXT, "text.id(selected).fontColor": ACCENT, "text.default.fontSize": 12,
-            "outline.default.lineColor": BORDER, "outline.id(selected).lineColor": ACCENT,
-        }.items():
-            pbir("set", f"{nav}.{prop}", "--value", value)
 
     def kpis(self, cards: list[tuple[str, str]]) -> None:
-        w = (IN - (len(cards) - 1) * G) / len(cards)
+        w = (IN - (len(cards) - 1) * G) // len(cards)
         for i, (name, measure) in enumerate(cards):
             self.add("cardVisual", f"Kpi{name}", M + i * (w + G), TOP, w, KPI_H, [f"Data:_Measures.{measure}"])
 
@@ -165,7 +172,7 @@ def subtotals_off(visual: str) -> None:
 
 def tight(visual: str) -> None:
     """Smaller axis text and narrower categories, so every category fits without a scroll bar."""
-    pbir("set", f"{visual}.categoryAxis.fontSize", "--value", 10)
+    pbir("set", f"{visual}.categoryAxis.fontSize", "--value", 9)
     pbir("set", f"{visual}.categoryAxis.preferredCategoryWidth", "--value", 10)
 
 
@@ -186,21 +193,18 @@ def overview() -> None:
     p = Page("Air Quality Overview").reset()
     p.header([("City", "DimCity.City", "City"), ("Year", "DimDate.Year", "Year"), ("Month", "DimDate.MonthName", "Month"), ("Category", "DimCategory.AQI_Category", "AQI category")])
     p.kpis([("Records", "Total Records"), ("Cities", "Total Cities"), ("AvgAqi", "Avg AQI"), ("MaxAqi", "Max AQI"), ("MinAqi", "Min AQI")])
-    y2, h2 = TOP + KPI_H + G, 372
-    side = 616
-    left = IN - side - G
-    v = p.add("lineChart", "DailyTrend", M, y2, left, h2, ["Category:DimDate.Date", "Y:_Measures.Avg AQI"], "Daily mean AQI")
+    h = (BOTTOM - ROW2 - G) // 2
+    y3 = ROW2 + h + G
+    v = p.add("lineChart", "DailyTrend", cx(0), ROW2, span(8), h, ["Category:DimDate.Date", "Y:_Measures.Avg AQI"], "Daily mean AQI")
     line(v, "Avg AQI")
-    v = p.add("clusteredBarChart", "CategoryDistribution", M + left + G, y2, side, h2, ["Category:DimCategory.AQI_Category", "Y:_Measures.% Days by Category"], "Share of days per CPCB category")
+    v = p.add("clusteredBarChart", "CategoryDistribution", cx(8), ROW2, span(4), h, ["Category:DimCategory.AQI_Category", "Y:_Measures.% Days by Category"], "Share of days per CPCB category")
     fill_by(v, "Category Colour")
     sort(v, "DimCategory.AQI_Category")
     labels(v)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
-    y3 = y2 + h2 + G
-    h3 = 1080 - 24 - y3
-    v = p.add("clusteredColumnChart", "MonthlyTrend", M, y3, left, h3, ["Category:DimDate.Month Start", "Y:_Measures.Avg AQI"], "Monthly mean AQI, coloured by CPCB category")
+    v = p.add("clusteredColumnChart", "MonthlyTrend", cx(0), y3, span(8), h, ["Category:DimDate.Month Start", "Y:_Measures.Avg AQI"], "Monthly mean AQI, coloured by CPCB category")
     fill_by(v, "Avg AQI Colour")
-    v = p.add("clusteredColumnChart", "YearlyTrend", M + left + G, y3, side, h3, ["Category:DimDate.Year", "Y:_Measures.Avg AQI"], "Yearly mean AQI (2020 covers January to 1 July)")
+    v = p.add("clusteredColumnChart", "YearlyTrend", cx(8), y3, span(4), h, ["Category:DimDate.Year", "Y:_Measures.Avg AQI"], "Yearly mean AQI (2020: to 1 July)")
     fill_by(v, "Avg AQI Colour")
     sort(v, "DimDate.Year")
     pbir("set", f"{v}.categoryAxis.axisType", "--value", "Categorical")
@@ -211,95 +215,65 @@ def overview() -> None:
 def city() -> None:
     p = Page("City-Wise Analysis").reset()
     p.header([("City", "DimCity.City", "City"), ("Year", "DimDate.Year", "Year"), ("Month", "DimDate.MonthName", "Month")])
-    full = 1080 - 24 - TOP
-    c1 = 452
-    v = p.add("clusteredBarChart", "CityAvgAqi", M, TOP, c1, full, ["Category:DimCity.City", "Y:_Measures.Avg AQI"], "Mean AQI by city")
-    pbir("visuals", "subtitle", v, "--text", "Ahmedabad is likely overstated (faulty CO readings)", "--show")
+    v = p.add("clusteredBarChart", "CityAvgAqi", cx(0), TOP, span(3), BOTTOM - TOP, ["Category:DimCity.City", "Y:_Measures.Avg AQI"], "Mean AQI by city")
+    pbir("visuals", "subtitle", v, "--text", "Ahmedabad is likely overstated (faulty CO)", "--show")
     fill_by(v, "Avg AQI Colour")
     sort(v, "_Measures.Avg AQI", "Descending")
     labels(v, 0)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
-    x2 = M + c1 + G
-    c2 = 500
-    h_top = 440
-    x3 = x2 + c2 + G
-    w3 = (IN - c1 - c2 - 3 * G) / 2
-    h1 = 624
-    v = p.add("tableEx", "Top10", x2, TOP, c2, h_top, ["Values:DimCity.City", "Values:_Measures.Avg AQI", "Values:_Measures.Max AQI", "Values:_Measures.Avg AQI Category"], "Top 10 most polluted cities")
+    tight(v)
+    h1 = 300
+    v = p.add("tableEx", "Top10", cx(3), TOP, span(4), h1, ["Values:DimCity.City", "Values:_Measures.Avg AQI", "Values:_Measures.Max AQI", "Values:_Measures.Avg AQI Category"], "Top 10 most polluted cities")
     pbir("add", "filter", "DimCity", "City", "-v", v, "--type", "TopN", "--n", 10, "--by-table", "_Measures", "--by-field", "Avg AQI")
     sort(v, "_Measures.Avg AQI", "Descending")
     pbir("set", f"{v}.total.totals", "--value", "false")
-    for i, (name, m, label) in enumerate([("Pm25", "Avg PM2.5", "Mean PM2.5 by city (\u00b5g/m\u00b3)"), ("Pm10", "Avg PM10", "Mean PM10 by city (\u00b5g/m\u00b3)")]):
-        v = p.add("clusteredBarChart", f"{name}ByCity", x3 + i * (w3 + G), TOP, w3, h1, ["Category:DimCity.City", f"Y:_Measures.{m}"], label)
-        pbir("set", f"{v}.dataPoint.fill", "--value", TEXT2)
-        sort(v, f"_Measures.{m}", "Descending")
-        labels(v, 0)
-        pbir("set", f"{v}.valueAxis.show", "--value", "false")
-        tight(v)
-    y2 = TOP + h1 + G
-    h2 = 1080 - 24 - y2
-    v = p.add("lineChart", "CityTrend", x3, y2, 2 * w3 + G, h2, ["Category:DimDate.Month Start", "Y:_Measures.Avg AQI"], "Monthly mean AQI for the cities selected")
-    line(v, "Avg AQI")
-    v = p.add("pivotTable", "CityYear", x2, TOP + h_top + G, c2, full - h_top - G, ["Rows:DimCity.City", "Columns:DimDate.Year", "Values:_Measures.Avg AQI"], "City comparison: mean AQI by year")
+    v = p.add("pivotTable", "CityYear", cx(7), TOP, span(5), h1, ["Rows:DimCity.City", "Columns:DimDate.Year", "Values:_Measures.Avg AQI"], "City comparison: mean AQI by year")
     matrix_by_aqi(v)
     sort(v, "_Measures.Avg AQI", "Descending")
     subtotals_off(v)
-
-
-def month_year_heatmap(p: Page, x: float, y: float, w: float, h: float) -> None:
-    """Deneb heatmap when the visual is in the report, otherwise a native matrix with the same cells.
-
-    pbir 0.9.33 can neither add nor register Deneb, so it is imported once in Desktop (powerbi/deneb/README.md).
-    """
-    title = "Mean AQI by month and year"
-    deneb = [v["id"] for v in p.visuals() if v["type"] == DENEB]
-    if not deneb:
-        v = p.add("pivotTable", "MonthYearMatrix", x, y, w, h, ["Rows:DimDate.MonthName", "Columns:DimDate.Year", "Values:_Measures.Avg AQI"], title)
-        matrix_by_aqi(v)
-        subtotals_off(v)
-        return
-    v = f"{p.path}/{deneb[0]}.Visual"
-    pbir("visuals", "position", v, "--x", int(x), "--y", int(y), "--width", int(w), "--height", int(h))
-    pbir("visuals", "title", v, "--text", title, "--show")
-    bound = pbir("visuals", "bind", v, "--show")
-    for f in ("DimDate.Year", "DimDate.Month", "DimDate.MonthName", "_Measures.Avg AQI"):
-        if f not in bound:
-            pbir("visuals", "bind", v, "-a", f"dataset:{f}", "--type", "Measure" if f.startswith("_") else "Column")
-    pbir("visuals", "deneb", v, "--spec-file", PBI / "deneb" / "month-year-heatmap.vl.json", "--provider", "vegaLite", "--config-file", PBI / "deneb" / "airlens-config.json")
+    y2 = TOP + h1 + G
+    h2 = BOTTOM - y2
+    pm = {"_Measures.Avg PM2.5": ACCENT, "_Measures.Avg PM10": TEXT2}
+    v = p.add("clusteredColumnChart", "PmByCity", cx(3), y2, span(6), h2, ["Category:DimCity.City", *[f"Y:{m}" for m in pm]], "Mean PM2.5 and PM10 by city (\u00b5g/m\u00b3)")
+    series(v, pm)
+    sort(v, "_Measures.Avg PM10", "Descending")
+    tight(v)
+    v = p.add("lineChart", "CityTrend", cx(9), y2, span(3), h2, ["Category:DimDate.Month Start", "Y:_Measures.Avg AQI"], "Monthly mean AQI, cities picked")
+    line(v, "Avg AQI")
 
 
 def pollutant() -> None:
     p = Page("Pollutant & Seasonal").reset()
     p.header([("City", "DimCity.City", "City"), ("Pollutant", "Pollutant.Pollutant", "Pollutant"), ("Year", "DimDate.Year", "Year"), ("Season", "DimDate.Season", "Season")])
     pbir("set", f"{p.path}/SlicerPollutant.Visual.selection.singleSelect", "--value", "true")
-    w = (IN - 3 * G) / 4
-    h = (1080 - 24 - TOP - G) / 2
-
-    def at(col: int, row: int) -> tuple[float, float, float, float]:
-        return M + col * (w + G), TOP + row * (h + G), w, h
-
-    for i, (name, label) in enumerate([("PM2.5", "Days per PM2.5 level (\u00b5g/m\u00b3, last is 300+)"), ("PM10", "Days per PM10 level (\u00b5g/m\u00b3, last is 500+)")]):
-        v = p.add("clusteredColumnChart", "Dist" + name.replace(".", ""), *at(i, 0), [f"Category:cleaned_air_quality.{name} Bin", f"Y:_Measures.{name} Days"], label)
+    h1 = 280
+    y2 = TOP + h1 + G
+    h2 = BOTTOM - y2
+    half = (h2 - G) // 2
+    for i, (name, label) in enumerate([("PM2.5", "Days by PM2.5 (\u00b5g/m\u00b3, last 300+)"), ("PM10", "Days by PM10 (\u00b5g/m\u00b3, last 500+)")]):
+        v = p.add("clusteredColumnChart", "Dist" + name.replace(".", ""), cx(3 * i), TOP, span(3), h1, [f"Category:cleaned_air_quality.{name} Bin", f"Y:_Measures.{name} Days"], label)
         pbir("set", f"{v}.dataPoint.fill", "--value", TEXT2)
         pbir("set", f"{v}.categoryAxis.axisType", "--value", "Scalar")
         sort(v, f"cleaned_air_quality.{name} Bin")
-    v = p.add("lineChart", "PollutantTrend", *at(2, 0), ["Category:DimDate.Month Start", "Y:_Measures.Selected Pollutant"], "Monthly mean of the pollutant picked")
+    v = p.add("lineChart", "PollutantTrend", cx(6), TOP, span(3), h1, ["Category:DimDate.Month Start", "Y:_Measures.Selected Pollutant"], "Monthly mean of the pollutant picked")
     title_by(v, "Selected Pollutant Title")
     line(v, "Selected Pollutant")
     gases = {"Avg NO2": ACCENT, "Avg SO2": TEXT2, "Avg O3": TEXT, "Avg CO": "#1F6F8B"}
-    v = p.add("clusteredBarChart", "GasesBySeason", *at(3, 0), ["Category:DimDate.Season", *[f"Y:_Measures.{g}" for g in gases]], "Gases by season (\u00b5g/m\u00b3, CO in mg/m\u00b3)")
+    v = p.add("clusteredBarChart", "GasesBySeason", cx(9), TOP, span(3), h1, ["Category:DimDate.Season", *[f"Y:_Measures.{g}" for g in gases]], "Gases by season (\u00b5g/m\u00b3, CO mg/m\u00b3)")
     series(v, {f"_Measures.{g}": c for g, c in gases.items()})
     sort(v, "DimDate.Season")
-    v = p.add("pivotTable", "CorrelationMatrix", *at(0, 1), ["Rows:PollutantY.Variable Y", "Columns:PollutantX.Variable X", "Values:_Measures.Correlation"], "Correlation: AQI and pollutants")
+    v = p.add("pivotTable", "CorrelationMatrix", cx(0), y2, span(4), h2, ["Rows:PollutantY.Variable Y", "Columns:PollutantX.Variable X", "Values:_Measures.Correlation"], "Correlation: AQI and pollutants")
     pbir("visuals", "cf", v, "--gradient", "--field", "_Measures.Correlation", "--min-color", SURFACE, "--max-color", "#1F6F8B", "--on", "values.backColor")
     subtotals_off(v)
-    month_year_heatmap(p, *at(1, 1))
-    v = p.add("clusteredBarChart", "SeasonalAqi", *at(2, 1), ["Category:DimDate.Season", "Y:_Measures.Avg AQI"], "Mean AQI by season")
+    v = p.add("pivotTable", "MonthYearHeatmap", cx(4), y2, span(4), h2, ["Rows:DimDate.MonthName", "Columns:DimDate.Year", "Values:_Measures.Avg AQI"], "Monthly AQI heatmap (month by year)")
+    matrix_by_aqi(v)
+    subtotals_off(v)
+    v = p.add("clusteredBarChart", "SeasonalAqi", cx(8), y2, span(4), half, ["Category:DimDate.Season", "Y:_Measures.Avg AQI"], "Mean AQI by season")
     fill_by(v, "Avg AQI Colour")
     sort(v, "DimDate.Season")
     labels(v, 0)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
-    v = p.add("hundredPercentStackedBarChart", "CategoryBySeason", *at(3, 1), ["Category:DimDate.Season", "Series:DimCategory.AQI_Category", "Y:_Measures.Total Records"], "CPCB category mix by season")
+    v = p.add("hundredPercentStackedBarChart", "CategoryBySeason", cx(8), y2 + half + G, span(4), h2 - half - G, ["Category:DimDate.Season", "Series:DimCategory.AQI_Category", "Y:_Measures.Total Records"], "CPCB category mix by season")
     series(v, {f"DimCategory.AQI_Category={c}": col for c, col in AQI.items()})
     sort(v, "DimDate.Season")
 
@@ -307,46 +281,41 @@ def pollutant() -> None:
 def ml() -> None:
     p = Page("ML Prediction Analysis").reset()
     p.header([("City", "DimCity.City", "City"), ("Model", "DimModel.Model", "Model"), ("PredictionDate", "DimDate.Date", "Prediction date")])
-    w5 = (IN - 4 * G) / 5
+    w5 = (IN - 4 * G) // 5
     fixed = []
     p.add("cardVisual", "BestModel", M, TOP, w5, KPI_H, ["Data:_Measures.Best Model Name"])
-    pbir("set", f"{p.path}/BestModel.Visual.value.fontSize", "--value", 24)
+    pbir("set", f"{p.path}/BestModel.Visual.value.fontSize", "--value", 18)
     for i, (name, model) in enumerate([("RandomForest", "Random Forest"), ("XGBoost", "XGBoost"), ("LinearRegression", "Linear Regression"), ("Baseline", "Persistence baseline")]):
         v = p.add("cardVisual", f"Card{name}", M + (i + 1) * (w5 + G), TOP, w5, KPI_H, ["Data:_Measures.Test MAE", "Data:_Measures.Test RMSE", "Data:_Measures.Test R\u00b2"], model)
         pbir("add", "filter", "DimModel", "Model", "-v", v, "--values", model)
-        pbir("set", f"{v}.value.fontSize", "--value", 20)
+        pbir("set", f"{v}.value.fontSize", "--value", 14)
         fixed.append(f"Card{name}")
-    y2, h2 = TOP + KPI_H + G, 372
-    side = 616
-    left = IN - side - G
-    v = p.add("lineChart", "ActualVsPredicted", M, y2, left, h2, ["Category:DimDate.Date", "Y:_Measures.Avg Actual AQI", "Y:_Measures.Predicted (picked or best model)"], "Actual vs predicted next-day AQI")
+    h = (BOTTOM - ROW2 - G) // 2
+    y3 = ROW2 + h + G
+    v = p.add("lineChart", "ActualVsPredicted", cx(0), ROW2, span(6), h, ["Category:DimDate.Date", "Y:_Measures.Avg Actual AQI", "Y:_Measures.Predicted (picked or best model)"], "Actual vs predicted next-day AQI")
     title_by(v, "Actual vs Predicted Title")
     series(v, {"_Measures.Avg Actual AQI": TEXT2, "_Measures.Predicted (picked or best model)": ACCENT})
     pbir("set", f"{v}.lineStyles.strokeWidth", "--value", 2)
-    v = p.add("clusteredBarChart", "MaeRmse", M + left + G, y2, side, h2, ["Category:DimModel.Model", "Y:_Measures.Test MAE", "Y:_Measures.Test RMSE"], "Test MAE and RMSE by model (lower is better)")
+    v = p.add("clusteredBarChart", "MaeRmse", cx(6), ROW2, span(3), h, ["Category:DimModel.Model", "Y:_Measures.Test MAE", "Y:_Measures.Test RMSE"], "Test MAE and RMSE (lower is better)")
     series(v, {"_Measures.Test MAE": TEXT2, "_Measures.Test RMSE": ACCENT})
     sort(v, "_Measures.Test RMSE", "Ascending")
     labels(v, 1)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
-    y3 = y2 + h2 + G
-    h3 = 1080 - 24 - y3
-    w1, wt = 410, 710
-    wm = IN - w1 - wt - 2 * G
-    v = p.add("clusteredColumnChart", "R2", M, y3, w1, h3, ["Category:DimModel.Model", "Y:_Measures.Test R\u00b2"], "Test R\u00b2 by model (higher is better)")
+    v = p.add("clusteredColumnChart", "R2", cx(9), ROW2, span(3), h, ["Category:DimModel.Model", "Y:_Measures.Test R\u00b2"], "Test R\u00b2 (higher is better)")
     pbir("set", f"{v}.dataPoint.fill", "--value", ACCENT)
     sort(v, "_Measures.Test R\u00b2", "Descending")
     labels(v, 3)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
     pbir("set", f"{v}.valueAxis.start", "--value", 0)
     fixed += ["MaeRmse", "R2"]
-    v = p.add("clusteredColumnChart", "ErrorByCity", M + w1 + G, y3, wm, h3, ["Category:DimCity.City", "Y:_Measures.Abs Error (picked or best model)"], "Mean absolute error by city")
+    v = p.add("clusteredColumnChart", "ErrorByCity", cx(0), y3, span(7), h, ["Category:DimCity.City", "Y:_Measures.Abs Error (picked or best model)"], "Mean absolute error by city")
     title_by(v, "City Error Title")
     pbir("set", f"{v}.dataPoint.fill", "--value", TEXT2)
     sort(v, "_Measures.Abs Error (picked or best model)", "Descending")
     labels(v, 0)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
     tight(v)
-    p.add("tableEx", "FlaskForecasts", M + IN - wt, y3, wt, h3,
+    p.add("tableEx", "FlaskForecasts", cx(7), y3, span(5), h,
           ["Values:aqi_predictions.city", "Values:aqi_predictions.prediction_date", "Values:aqi_predictions.predicted_aqi", "Values:aqi_predictions.recorded_aqi", "Values:aqi_predictions.model", "Values:aqi_predictions.created_at"],
           "Forecasts generated in the web app")
     for target in fixed:  # these compare models, so the slicers must not blank them
@@ -355,7 +324,7 @@ def ml() -> None:
 
 
 NAMES = {
-    "_Measures.Best Model Name": "Best model (lowest validation RMSE)", "_Measures.Avg AQI Category": "Category",
+    "_Measures.Best Model Name": "Best model (validation RMSE)", "_Measures.Avg AQI Category": "Category",
     "_Measures.Avg NO2": "NO\u2082", "_Measures.Avg SO2": "SO\u2082", "_Measures.Avg O3": "O\u2083", "_Measures.Avg CO": "CO",
     "_Measures.Avg Actual AQI": "Actual", "_Measures.Predicted (picked or best model)": "Predicted",
     "PollutantY.Variable Y": "Variable",

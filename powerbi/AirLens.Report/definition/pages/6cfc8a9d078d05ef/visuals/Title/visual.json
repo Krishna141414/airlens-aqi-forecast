@@ -1,11 +1,11 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
-  "name": "02d2875673b5393b",
+  "name": "41e38cdc0ceaf9e0",
   "position": {
-    "x": 24,
-    "y": 20,
-    "width": 600,
-    "height": 76,
+    "x": 16,
+    "y": 16,
+    "width": 618,
+    "height": 56,
     "z": 0
   },
   "visual": {
@@ -21,7 +21,7 @@
                     "value": "City-Wise Analysis",
                     "textStyle": {
                       "fontFamily": "Cambria",
-                      "fontSize": "28pt",
+                      "fontSize": "18pt",
                       "color": "#E9EEF5"
                     }
                   }
@@ -52,7 +52,18 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#151A21'"
+                    }
+                  }
                 }
               }
             }
@@ -65,7 +76,38 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#273140'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
                 }
               }
             }

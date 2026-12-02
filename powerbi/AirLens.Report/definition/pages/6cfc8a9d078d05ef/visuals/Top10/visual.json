@@ -86,6 +86,19 @@
       }
     },
     "objects": {
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "total": [
         {
           "properties": {
@@ -151,10 +164,10 @@
     }
   },
   "position": {
-    "x": 500,
-    "y": 156,
-    "width": 500,
-    "height": 440,
+    "x": 331,
+    "y": 84,
+    "width": 408,
+    "height": 300,
     "z": 0,
     "tabOrder": 0
   },
@@ -162,7 +175,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "e832c904e134955632ab",
+        "name": "a4f945172e1d1eb667d2",
         "field": {
           "Column": {
             "Expression": {

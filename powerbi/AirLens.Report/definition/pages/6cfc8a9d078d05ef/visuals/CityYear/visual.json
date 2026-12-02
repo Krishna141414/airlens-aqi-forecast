@@ -79,6 +79,19 @@
       }
     },
     "objects": {
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "values": [
         {
           "properties": {}
@@ -203,10 +216,10 @@
     }
   },
   "position": {
-    "x": 500,
-    "y": 612,
-    "width": 500,
-    "height": 444,
+    "x": 751,
+    "y": 84,
+    "width": 513,
+    "height": 300,
     "z": 0,
     "tabOrder": 0
   },

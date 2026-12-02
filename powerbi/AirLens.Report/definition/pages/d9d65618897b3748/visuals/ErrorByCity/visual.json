@@ -119,7 +119,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },
@@ -178,10 +178,10 @@
     }
   },
   "position": {
-    "x": 458,
-    "y": 680,
-    "width": 704,
-    "height": 376,
+    "x": 16,
+    "y": 450,
+    "width": 723,
+    "height": 254,
     "z": 0,
     "tabOrder": 0
   },

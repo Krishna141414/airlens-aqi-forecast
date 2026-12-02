@@ -1,5 +1,5 @@
 {
-  "name": "MonthYearMatrix",
+  "name": "MonthYearHeatmap",
   "visual": {
     "visualType": "pivotTable",
     "query": {
@@ -61,6 +61,19 @@
       }
     },
     "objects": {
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "values": [
         {
           "properties": {}
@@ -149,7 +162,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Mean AQI by month and year'"
+                  "Value": "'Monthly AQI heatmap (month by year)'"
                 }
               }
             }
@@ -185,10 +198,10 @@
     }
   },
   "position": {
-    "x": 500,
-    "y": 614,
-    "width": 452,
-    "height": 442,
+    "x": 436,
+    "y": 376,
+    "width": 408,
+    "height": 328,
     "z": 0,
     "tabOrder": 0
   },

@@ -157,7 +157,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Yearly mean AQI (2020 covers January to 1 July)'"
+                  "Value": "'Yearly mean AQI (2020: to 1 July)'"
                 }
               }
             }
@@ -180,10 +180,10 @@
     }
   },
   "position": {
-    "x": 1272,
-    "y": 680,
-    "width": 616,
-    "height": 376,
+    "x": 856,
+    "y": 450,
+    "width": 408,
+    "height": 254,
     "z": 0,
     "tabOrder": 0
   },

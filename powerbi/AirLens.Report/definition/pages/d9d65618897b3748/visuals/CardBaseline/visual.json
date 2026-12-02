@@ -75,7 +75,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "20D"
+                  "Value": "14D"
                 }
               }
             }
@@ -124,10 +124,10 @@
     }
   },
   "position": {
-    "x": 1529,
-    "y": 156,
-    "width": 358,
-    "height": 120,
+    "x": 1024,
+    "y": 84,
+    "width": 240,
+    "height": 88,
     "z": 0,
     "tabOrder": 0
   },
@@ -135,7 +135,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "74f482fe7820c25ce5d8",
+        "name": "02f110e66bb35aec10d7",
         "field": {
           "Column": {
             "Expression": {
