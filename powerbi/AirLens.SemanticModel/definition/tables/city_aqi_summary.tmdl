@@ -1,0 +1,168 @@
+table city_aqi_summary
+	lineageTag: d7190d31-d678-4ebb-b4e7-17ff3a9deac6
+
+	column city
+		dataType: string
+		lineageTag: bc7f551c-20c4-4e22-8022-ceca026c6dd6
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column records
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ca6e5cc-d698-42b3-beab-32549ce0afc6
+		summarizeBy: sum
+		sourceColumn: records
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_aqi
+		dataType: double
+		lineageTag: a413a902-1ecb-4d69-a5bb-71176f3ef314
+		summarizeBy: sum
+		sourceColumn: avg_aqi
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column min_aqi
+		dataType: int64
+		formatString: 0
+		lineageTag: b6a58d57-0f8f-44cc-aaa9-18b71b515972
+		summarizeBy: sum
+		sourceColumn: min_aqi
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_aqi
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f23baf7-e81f-41e0-9362-b46e67f48470
+		summarizeBy: sum
+		sourceColumn: max_aqi
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_pm25
+		dataType: double
+		lineageTag: 9d470816-d868-49fd-bfbe-2892364bf67c
+		summarizeBy: sum
+		sourceColumn: avg_pm25
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_pm10
+		dataType: double
+		lineageTag: d4848187-9344-4196-b05c-c3eb1ad919f6
+		summarizeBy: sum
+		sourceColumn: avg_pm10
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column worst_month
+		dataType: string
+		lineageTag: 48789534-c2c1-47f3-9033-e33c2f158dbe
+		summarizeBy: none
+		sourceColumn: worst_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_good
+		dataType: double
+		lineageTag: c2b1e7e7-dbd3-40fe-ac79-e58a6936e544
+		summarizeBy: sum
+		sourceColumn: pct_good
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_satisfactory
+		dataType: double
+		lineageTag: 720db2f3-d673-4265-b58e-35c36b9ee0bb
+		summarizeBy: sum
+		sourceColumn: pct_satisfactory
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_moderate
+		dataType: double
+		lineageTag: 3c6216a7-2163-4ae7-ad49-28adf086a49d
+		summarizeBy: sum
+		sourceColumn: pct_moderate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_poor
+		dataType: double
+		lineageTag: fd8e6926-a067-4c45-a7b6-481e9eb5e712
+		summarizeBy: sum
+		sourceColumn: pct_poor
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_very_poor
+		dataType: double
+		lineageTag: cb5ec7dd-8823-4b8c-beb7-570f8978003f
+		summarizeBy: sum
+		sourceColumn: pct_very_poor
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_severe
+		dataType: double
+		lineageTag: e86da693-f26a-42b5-9c66-963130e25abf
+		summarizeBy: sum
+		sourceColumn: pct_severe
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_beyond_scale
+		dataType: double
+		lineageTag: 661f248a-8da0-4799-a5c1-f600a3c5541a
+		summarizeBy: sum
+		sourceColumn: pct_beyond_scale
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_unavailable
+		dataType: double
+		lineageTag: 08592ec1-252c-4e39-984f-631a61f55fc2
+		summarizeBy: sum
+		sourceColumn: pct_unavailable
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition city_aqi_summary = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\Internship Projects\airlens-aqi-forecast\outputs\powerbi\city_aqi_summary.csv"), [Delimiter = ",", Columns = 16, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"city", type text}, {"records", Int64.Type}, {"avg_aqi", type number}, {"min_aqi", Int64.Type}, {"max_aqi", Int64.Type}, {"avg_pm25", type number}, {"avg_pm10", type number}, {"worst_month", type text}, {"pct_good", type number}, {"pct_satisfactory", type number}, {"pct_moderate", type number}, {"pct_poor", type number}, {"pct_very_poor", type number}, {"pct_severe", type number}, {"pct_beyond_scale", type number}, {"pct_unavailable", type number}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,33 @@
+relationship d91e7e65-6fa2-4af1-ba6d-273ee9878d4e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: aqi_predictions.forecast_origin_date
+	toColumn: LocalDateTable_33d04020-0c84-4c47-a7ba-7fb3821f635e.Date
+
+relationship 6d86b451-d0a3-4f38-9db6-fd24b841b61f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: aqi_predictions.prediction_date
+	toColumn: LocalDateTable_fcbd6c1c-3909-45cc-b553-9c7477b014df.Date
+
+relationship b5c5cd7a-350a-4ff3-b12c-054c3cf3fb91
+	joinOnDateBehavior: datePartOnly
+	fromColumn: aqi_predictions.created_at
+	toColumn: LocalDateTable_372ae6b4-2bab-4f8a-9aac-7fea2f8e745b.Date
+
+relationship AutoDetected_bae2b7d1-9f87-4b1b-a696-030683cbd832
+	fromColumn: aqi_predictions.city
+	toColumn: city_aqi_summary.city
+
+relationship 2327c378-02c7-48f6-9f87-921d4a4bbf37
+	joinOnDateBehavior: datePartOnly
+	fromColumn: historical_predictions.origin_date
+	toColumn: LocalDateTable_49ca7031-810b-4070-9318-d01b907bc3d5.Date
+
+relationship d6cbec01-18ff-4e29-ba4e-ffe190d9e4e1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: historical_predictions.prediction_date
+	toColumn: LocalDateTable_6bfb4c0b-e17a-4e8c-900e-efce9bea8cec.Date
+
+relationship AutoDetected_03e76def-6ed5-48fd-8ddd-e244f8a02666
+	fromColumn: historical_predictions.city
+	toColumn: city_aqi_summary.city
+

@@ -1,0 +1,118 @@
+table historical_predictions
+	lineageTag: 722ca461-48f3-4de0-a74b-49b74a48243f
+
+	column city
+		dataType: string
+		lineageTag: d1304941-1f03-4cf1-b8b1-059c36fadca3
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2c09c675-5cdd-40d7-adc6-ffc4ac80b6df
+		summarizeBy: none
+		sourceColumn: origin_date
+
+		variation Variation
+			isDefault
+			relationship: 2327c378-02c7-48f6-9f87-921d4a4bbf37
+			defaultHierarchy: LocalDateTable_49ca7031-810b-4070-9318-d01b907bc3d5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column prediction_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2b34f5de-ddff-4eab-b2ea-d64053dcf486
+		summarizeBy: none
+		sourceColumn: prediction_date
+
+		variation Variation
+			isDefault
+			relationship: d6cbec01-18ff-4e29-ba4e-ffe190d9e4e1
+			defaultHierarchy: LocalDateTable_6bfb4c0b-e17a-4e8c-900e-efce9bea8cec.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column actual_aqi
+		dataType: int64
+		formatString: 0
+		lineageTag: fa976b75-5f71-4fe8-be08-10b5bb997a13
+		summarizeBy: sum
+		sourceColumn: actual_aqi
+
+		annotation SummarizationSetBy = Automatic
+
+	column predicted_aqi
+		dataType: double
+		lineageTag: db475a94-a9d8-473f-bd19-67b3bb5d2a31
+		summarizeBy: sum
+		sourceColumn: predicted_aqi
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column model
+		dataType: string
+		lineageTag: 3710869b-c3e6-46b3-9245-e43ec18e84d8
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column error
+		dataType: double
+		lineageTag: 69d5241a-500e-430b-abbd-1a8a3440e440
+		summarizeBy: sum
+		sourceColumn: error
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column abs_error
+		dataType: double
+		lineageTag: 12989f12-f6eb-4860-a3ce-84d07b7843a2
+		summarizeBy: sum
+		sourceColumn: abs_error
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column actual_category
+		dataType: string
+		lineageTag: 2ceacafb-83a0-4674-9580-b58159d46ade
+		summarizeBy: none
+		sourceColumn: actual_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column predicted_category
+		dataType: string
+		lineageTag: 4b5a2f8a-59bd-495e-ae4a-491daa5c625e
+		summarizeBy: none
+		sourceColumn: predicted_category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition historical_predictions = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\Internship Projects\airlens-aqi-forecast\outputs\powerbi\historical_predictions.csv"), [Delimiter = ",", Columns = 10, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"city", type text}, {"origin_date", type date}, {"prediction_date", type date}, {"actual_aqi", Int64.Type}, {"predicted_aqi", type number}, {"model", type text}, {"error", type number}, {"abs_error", type number}, {"actual_category", type text}, {"predicted_category", type text}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

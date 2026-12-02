@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["cleaned_air_quality","aqi_predictions","city_aqi_summary","historical_predictions","model_comparison"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table cleaned_air_quality
+ref table aqi_predictions
+ref table DateTableTemplate_3394498c-da2a-437c-9a6c-8e5d0e12c988
+ref table LocalDateTable_33d04020-0c84-4c47-a7ba-7fb3821f635e
+ref table LocalDateTable_fcbd6c1c-3909-45cc-b553-9c7477b014df
+ref table LocalDateTable_372ae6b4-2bab-4f8a-9aac-7fea2f8e745b
+ref table city_aqi_summary
+ref table historical_predictions
+ref table LocalDateTable_49ca7031-810b-4070-9318-d01b907bc3d5
+ref table LocalDateTable_6bfb4c0b-e17a-4e8c-900e-efce9bea8cec
+ref table model_comparison
+
+ref cultureInfo en-US
+

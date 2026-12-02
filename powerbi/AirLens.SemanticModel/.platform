@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "AirLens"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "667cd4b3-b4e6-4453-bf5e-306167488e11"
+  }
+}

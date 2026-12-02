@@ -69,6 +69,9 @@ try {
     Invoke-Pbir theme rename $r "AirLens Living Haze"
     Invoke-Pbir theme validate $r
     $json = & $Pbir cat "$r/theme" 2>$null | Out-String
+    # pbir cannot set the theme's display name (rename only changes the file), so set that one field here.
+    $json = [regex]::new('("name"\s*:\s*)"' + [regex]::Escape($Template) + '"').Replace($json, '$1"AirLens"', 1)
+    if (($json | ConvertFrom-Json).name -ne "AirLens") { throw "theme name was not set to AirLens" }
     [System.IO.File]::WriteAllText($out, $json.Trim() + "`n", (New-Object System.Text.UTF8Encoding($false)))
     Write-Output "Wrote $out (base template: $Template)"
 }

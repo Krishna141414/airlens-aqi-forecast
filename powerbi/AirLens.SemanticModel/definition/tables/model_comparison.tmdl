@@ -1,0 +1,80 @@
+table model_comparison
+	lineageTag: 26c28fc7-d88c-4769-91a4-50116a28f83a
+
+	column model
+		dataType: string
+		lineageTag: 98829d0e-0b28-440b-83b7-e51dc16dfe6b
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column split
+		dataType: string
+		lineageTag: f7d04c16-4c96-47a3-aa31-51f5f27af7f6
+		summarizeBy: none
+		sourceColumn: split
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAE
+		dataType: double
+		lineageTag: 88478463-0e56-4d88-a796-dc4c1ab527f2
+		summarizeBy: sum
+		sourceColumn: MAE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MSE
+		dataType: double
+		lineageTag: 6fa47e88-ac1a-4f7d-9b5a-be6a02982358
+		summarizeBy: sum
+		sourceColumn: MSE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RMSE
+		dataType: double
+		lineageTag: 6109cb99-bec2-475d-9809-a7ca8d3a04eb
+		summarizeBy: sum
+		sourceColumn: RMSE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column R2
+		dataType: double
+		lineageTag: 33ae6b5e-0ef6-496d-bb3b-044abcbb2771
+		summarizeBy: sum
+		sourceColumn: R2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_best
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ba680063-0e76-427a-b0c8-010ce325b3ed
+		summarizeBy: none
+		sourceColumn: is_best
+
+		annotation SummarizationSetBy = Automatic
+
+	partition model_comparison = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\Internship Projects\airlens-aqi-forecast\outputs\powerbi\model_comparison.csv"), [Delimiter = ",", Columns = 7, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"model", type text}, {"split", type text}, {"MAE", type number}, {"MSE", type number}, {"RMSE", type number}, {"R2", type number}, {"is_best", type logical}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

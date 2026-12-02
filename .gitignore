@@ -13,3 +13,5 @@ app/static/dist/
 .pytest_cache/
 .playwright-mcp/
 .hallmark/
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
