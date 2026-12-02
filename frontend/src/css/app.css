@@ -17,7 +17,7 @@
 @import "./landing.css";
 @import "./pages.css";
 
-@view-transition { navigation: auto; }
+/* @view-transition is declared inline in base.html (it must be known before this file is parsed). */
 
 /* ---------- Tabler mapping ---------- */
 :root,
@@ -197,5 +197,4 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3 { color: var(--text); font-weight: 600; ov
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .card-lift:hover { transform: none; }
   .skeleton-block { animation: none; }
-  @view-transition { navigation: none; }
 }
