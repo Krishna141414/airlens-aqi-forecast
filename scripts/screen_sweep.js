@@ -4,8 +4,8 @@
 async (page) => {
   const BASE = 'http://127.0.0.1:5056';
   const OUT = 'D:/Internship Projects/airlens-aqi-forecast/docs/screens/sweep';
-  const EMAIL = 'demo@example.com';
-  const PASSWORD = '***REMOVED***';
+  const EMAIL = 'SET_ME'; // an Admin account that exists only in the throwaway copy; never commit real values
+  const PASSWORD = 'SET_ME';
   const sizes = [[1440, 900], [390, 844]];
   const publicPages = [['landing', '/'], ['login', '/login'], ['register', '/register'], ['not-found', '/no-such-page']];
   const appPages = [
