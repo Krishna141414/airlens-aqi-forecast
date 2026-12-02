@@ -43,15 +43,17 @@ try {
         --fourth-level-elements $surface2 --hyperlink $accent --visited-hyperlink $text2 `
         --map-pushpin $accent --disabled-text "#6B7280"
 
-    # Power BI renders only installed/built-in fonts, so Geist -> Segoe UI and Instrument Serif -> Georgia.
+    # Power BI renders only installed/built-in fonts, so Geist -> Segoe UI and Instrument Serif -> Cambria
+    # (Georgia's old-style digits sit unevenly in numbers).
+    # Sizes suit the 1920 x 1080 pages, which Desktop usually shows at 60-85%.
     $fonts = @(
-        @("title", "Segoe UI Semibold", 14, $text), @("header", "Segoe UI Semibold", 12, $text),
-        @("label", "Segoe UI", 10, $text2), @("boldLabel", "Segoe UI Semibold", 10, $text),
-        @("dataTitle", "Segoe UI", 11, $text2), @("callout", "Georgia", 32, $text),
-        @("largeTitle", "Georgia", 22, $text), @("largeLabel", "Segoe UI Semibold", 12, $text),
-        @("largeLightLabel", "Segoe UI", 12, $text2), @("lightLabel", "Segoe UI", 10, $text2),
-        @("semiboldLabel", "Segoe UI Semibold", 10, $text), @("smallDataLabel", "Segoe UI", 9, $text2),
-        @("smallLabel", "Segoe UI", 9, $text2), @("smallLightLabel", "Segoe UI", 9, $text2)
+        @("title", "Segoe UI Semibold", 15, $text), @("header", "Segoe UI Semibold", 13, $text),
+        @("label", "Segoe UI", 12, $text2), @("boldLabel", "Segoe UI Semibold", 12, $text),
+        @("dataTitle", "Segoe UI", 12, $text2), @("callout", "Cambria", 36, $text),
+        @("largeTitle", "Cambria", 28, $text), @("largeLabel", "Segoe UI Semibold", 13, $text),
+        @("largeLightLabel", "Segoe UI", 13, $text2), @("lightLabel", "Segoe UI", 12, $text2),
+        @("semiboldLabel", "Segoe UI Semibold", 12, $text), @("smallDataLabel", "Segoe UI", 11, $text2),
+        @("smallLabel", "Segoe UI", 11, $text2), @("smallLightLabel", "Segoe UI", 11, $text2)
     )
     foreach ($f in $fonts) { Invoke-Pbir theme set-fonts $r $f[0] --font-face $f[1] --font-size $f[2] --color $f[3] }
 
@@ -60,9 +62,15 @@ try {
         @("*.*.dropShadow.show", "false"), @("*.*.border.show", "true"), @("*.*.border.color", $border),
         @("*.*.border.radius", "12"), @("*.*.border.width", "1"), @("*.*.background.show", "true"),
         @("*.*.background.color", $surface), @("*.*.background.transparency", "0"),
-        @("*.*.title.fontColor", $text), @("*.*.subTitle.fontColor", $text2),
+        @("*.*.title.fontFamily", "Segoe UI Semibold"), @("*.*.title.fontColor", $text), @("*.*.subTitle.fontColor", $text2),
         @("page.*.background.color", $bg), @("page.*.background.transparency", "0"),
-        @("page.*.outspace.color", $bg), @("page.*.outspace.transparency", "0")
+        @("page.*.outspace.color", $bg), @("page.*.outspace.transparency", "0"),
+        # Charts: faint horizontal gridlines only, no axis titles (the visual title names the measure).
+        @("*.*.valueAxis.gridlineColor", $border), @("*.*.valueAxis.gridlineStyle", "solid"),
+        @("*.*.valueAxis.showAxisTitle", "false"), @("*.*.categoryAxis.showAxisTitle", "false"),
+        @("*.*.categoryAxis.gridlineShow", "false"),
+        @("cardVisual.*.value.labelDisplayUnits", "1"), @("cardVisual.*.value.fontFamily", "Cambria"),
+        @("cardVisual.*.shadowCustom.show", "false"), @("cardVisual.*.glowCustom.show", "false")
     )
     foreach ($s in $fmt) { Invoke-Pbir theme set-formatting $r $s[0] --value $s[1] }
 

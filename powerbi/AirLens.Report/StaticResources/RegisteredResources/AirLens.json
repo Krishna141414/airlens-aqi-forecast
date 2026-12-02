@@ -1,0 +1,231 @@
+{
+  "name": "AirLens",
+  "neutral": "#6B7280",
+  "dataColors": [
+    "#2E9E4F",
+    "#9BCB4C",
+    "#F2D13A",
+    "#F28C28",
+    "#E5403A",
+    "#8E1B2E",
+    "#5A0F1C",
+    "#6B7280",
+    "#40E0FF"
+  ],
+  "background": "#151A21",
+  "backgroundLight": "#1B222C",
+  "backgroundDark": "#0B0D10",
+  "backgroundNeutral": "#273140",
+  "foreground": "#E9EEF5",
+  "foregroundLight": "#E9EEF5",
+  "foregroundDark": "#0B0D10",
+  "foregroundNeutralLight": "#273140",
+  "foregroundNeutralDark": "#E9EEF5",
+  "foregroundNeutralSecondary": "#8A96A8",
+  "foregroundNeutralTertiary": "#8A96A8",
+  "foregroundSelected": "#40E0FF",
+  "foregroundButton": "#0B0D10",
+  "tableAccent": "#40E0FF",
+  "accent": "#40E0FF",
+  "shapeStroke": "#273140",
+  "good": "#2E9E4F",
+  "bad": "#E5403A",
+  "maximum": "#8E1B2E",
+  "center": "#F2D13A",
+  "minimum": "#2E9E4F",
+  "null": "#6B7280",
+  "firstLevelElements": "#E9EEF5",
+  "secondLevelElements": "#8A96A8",
+  "thirdLevelElements": "#273140",
+  "fourthLevelElements": "#1B222C",
+  "hyperlink": "#40E0FF",
+  "visitedHyperlink": "#8A96A8",
+  "mapPushpin": "#40E0FF",
+  "disabledText": "#6B7280",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 15,
+      "color": "#E9EEF5"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#E9EEF5"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#8A96A8"
+    },
+    "boldLabel": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#E9EEF5"
+    },
+    "dataTitle": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#8A96A8"
+    },
+    "callout": {
+      "fontFace": "Cambria",
+      "fontSize": 36,
+      "color": "#E9EEF5"
+    },
+    "largeTitle": {
+      "fontFace": "Cambria",
+      "fontSize": 28,
+      "color": "#E9EEF5"
+    },
+    "largeLabel": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#E9EEF5"
+    },
+    "largeLightLabel": {
+      "fontFace": "Segoe UI",
+      "fontSize": 13,
+      "color": "#8A96A8"
+    },
+    "lightLabel": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#8A96A8"
+    },
+    "semiboldLabel": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#E9EEF5"
+    },
+    "smallDataLabel": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#8A96A8"
+    },
+    "smallLabel": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#8A96A8"
+    },
+    "smallLightLabel": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#8A96A8"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#273140"
+              }
+            },
+            "radius": 12,
+            "width": 1
+          }
+        ],
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#151A21"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontColor": {
+              "solid": {
+                "color": "#E9EEF5"
+              }
+            }
+          }
+        ],
+        "subTitle": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#8A96A8"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "gridlineColor": {
+              "solid": {
+                "color": "#273140"
+              }
+            },
+            "gridlineStyle": "solid",
+            "showAxisTitle": false
+          }
+        ],
+        "categoryAxis": [
+          {
+            "showAxisTitle": false,
+            "gridlineShow": false
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#0B0D10"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#0B0D10"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "value": [
+          {
+            "labelDisplayUnits": 1,
+            "fontFamily": "Cambria"
+          }
+        ],
+        "shadowCustom": [
+          {
+            "show": false
+          }
+        ],
+        "glowCustom": [
+          {
+            "show": false
+          }
+        ]
+      }
+    }
+  }
+}

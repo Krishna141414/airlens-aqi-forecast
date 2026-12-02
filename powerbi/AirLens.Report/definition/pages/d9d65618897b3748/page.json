@@ -1,0 +1,100 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "d9d65618897b3748",
+  "displayName": "ML Prediction Analysis",
+  "width": 1920,
+  "height": 1080,
+  "displayOption": "FitToPage",
+  "visualInteractions": [
+    {
+      "source": "SlicerModel",
+      "target": "CardRandomForest",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerCity",
+      "target": "CardRandomForest",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerPredictionDate",
+      "target": "CardRandomForest",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerModel",
+      "target": "CardXGBoost",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerCity",
+      "target": "CardXGBoost",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerPredictionDate",
+      "target": "CardXGBoost",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerModel",
+      "target": "CardLinearRegression",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerCity",
+      "target": "CardLinearRegression",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerPredictionDate",
+      "target": "CardLinearRegression",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerModel",
+      "target": "CardBaseline",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerCity",
+      "target": "CardBaseline",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerPredictionDate",
+      "target": "CardBaseline",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerModel",
+      "target": "MaeRmse",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerCity",
+      "target": "MaeRmse",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerPredictionDate",
+      "target": "MaeRmse",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerModel",
+      "target": "R2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerCity",
+      "target": "R2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "SlicerPredictionDate",
+      "target": "R2",
+      "type": "NoFilter"
+    }
+  ]
+}

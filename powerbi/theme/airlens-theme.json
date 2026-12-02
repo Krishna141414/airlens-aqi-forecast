@@ -45,72 +45,72 @@
   "textClasses": {
     "title": {
       "fontFace": "Segoe UI Semibold",
-      "fontSize": 14,
+      "fontSize": 15,
       "color": "#E9EEF5"
     },
     "header": {
       "fontFace": "Segoe UI Semibold",
-      "fontSize": 12,
+      "fontSize": 13,
       "color": "#E9EEF5"
     },
     "label": {
       "fontFace": "Segoe UI",
-      "fontSize": 10,
+      "fontSize": 12,
       "color": "#8A96A8"
     },
     "boldLabel": {
       "fontFace": "Segoe UI Semibold",
-      "fontSize": 10,
+      "fontSize": 12,
       "color": "#E9EEF5"
     },
     "dataTitle": {
       "fontFace": "Segoe UI",
-      "fontSize": 11,
+      "fontSize": 12,
       "color": "#8A96A8"
     },
     "callout": {
-      "fontFace": "Georgia",
-      "fontSize": 32,
+      "fontFace": "Cambria",
+      "fontSize": 36,
       "color": "#E9EEF5"
     },
     "largeTitle": {
-      "fontFace": "Georgia",
-      "fontSize": 22,
+      "fontFace": "Cambria",
+      "fontSize": 28,
       "color": "#E9EEF5"
     },
     "largeLabel": {
       "fontFace": "Segoe UI Semibold",
-      "fontSize": 12,
+      "fontSize": 13,
       "color": "#E9EEF5"
     },
     "largeLightLabel": {
       "fontFace": "Segoe UI",
-      "fontSize": 12,
+      "fontSize": 13,
       "color": "#8A96A8"
     },
     "lightLabel": {
       "fontFace": "Segoe UI",
-      "fontSize": 10,
+      "fontSize": 12,
       "color": "#8A96A8"
     },
     "semiboldLabel": {
       "fontFace": "Segoe UI Semibold",
-      "fontSize": 10,
+      "fontSize": 12,
       "color": "#E9EEF5"
     },
     "smallDataLabel": {
       "fontFace": "Segoe UI",
-      "fontSize": 9,
+      "fontSize": 11,
       "color": "#8A96A8"
     },
     "smallLabel": {
       "fontFace": "Segoe UI",
-      "fontSize": 9,
+      "fontSize": 11,
       "color": "#8A96A8"
     },
     "smallLightLabel": {
       "fontFace": "Segoe UI",
-      "fontSize": 9,
+      "fontSize": 11,
       "color": "#8A96A8"
     }
   },
@@ -147,6 +147,7 @@
         ],
         "title": [
           {
+            "fontFamily": "Segoe UI Semibold",
             "fontColor": {
               "solid": {
                 "color": "#E9EEF5"
@@ -161,6 +162,23 @@
                 "color": "#8A96A8"
               }
             }
+          }
+        ],
+        "valueAxis": [
+          {
+            "gridlineColor": {
+              "solid": {
+                "color": "#273140"
+              }
+            },
+            "gridlineStyle": "solid",
+            "showAxisTitle": false
+          }
+        ],
+        "categoryAxis": [
+          {
+            "showAxisTitle": false,
+            "gridlineShow": false
           }
         ]
       }
@@ -185,6 +203,26 @@
               }
             },
             "transparency": 0
+          }
+        ]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "value": [
+          {
+            "labelDisplayUnits": 1,
+            "fontFamily": "Cambria"
+          }
+        ],
+        "shadowCustom": [
+          {
+            "show": false
+          }
+        ],
+        "glowCustom": [
+          {
+            "show": false
           }
         ]
       }

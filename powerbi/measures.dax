@@ -104,6 +104,9 @@ _Measures = ROW ( "Placeholder", BLANK () )
 PM2.5 Bin = IF ( NOT ISBLANK ( cleaned_air_quality[PM2.5] ), MIN ( 300, FLOOR ( cleaned_air_quality[PM2.5], 25 ) ) )
 PM10 Bin = IF ( NOT ISBLANK ( cleaned_air_quality[PM10] ), MIN ( 500, FLOOR ( cleaned_air_quality[PM10], 25 ) ) )
 
+// DimDate: first day of the month, a continuous axis for the monthly charts.
+Month Start = DATE ( DimDate[Year], DimDate[Month], 1 )
+
 // AQI_Category has no sort column of its own: one derived from AQI_Category would be circular.
 // Use DimCategory[AQI_Category] (sorted by CategoryOrder) on every axis and legend.
 

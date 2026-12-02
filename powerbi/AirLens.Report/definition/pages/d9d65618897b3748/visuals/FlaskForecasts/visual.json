@@ -1,0 +1,163 @@
+{
+  "name": "FlaskForecasts",
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "queryRef": "aqi_predictions.city",
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aqi_predictions"
+                    }
+                  },
+                  "Property": "city"
+                }
+              },
+              "nativeQueryRef": "city",
+              "displayName": "City"
+            },
+            {
+              "queryRef": "aqi_predictions.prediction_date",
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aqi_predictions"
+                    }
+                  },
+                  "Property": "prediction_date"
+                }
+              },
+              "nativeQueryRef": "prediction_date",
+              "displayName": "Forecast for"
+            },
+            {
+              "queryRef": "aqi_predictions.predicted_aqi",
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aqi_predictions"
+                    }
+                  },
+                  "Property": "predicted_aqi"
+                }
+              },
+              "nativeQueryRef": "predicted_aqi",
+              "displayName": "Predicted"
+            },
+            {
+              "queryRef": "aqi_predictions.recorded_aqi",
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aqi_predictions"
+                    }
+                  },
+                  "Property": "recorded_aqi"
+                }
+              },
+              "nativeQueryRef": "recorded_aqi",
+              "displayName": "Recorded"
+            },
+            {
+              "queryRef": "aqi_predictions.model",
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aqi_predictions"
+                    }
+                  },
+                  "Property": "model"
+                }
+              },
+              "nativeQueryRef": "model",
+              "displayName": "Model"
+            },
+            {
+              "queryRef": "aqi_predictions.created_at",
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aqi_predictions"
+                    }
+                  },
+                  "Property": "created_at"
+                }
+              },
+              "nativeQueryRef": "created_at",
+              "displayName": "Generated at"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Forecasts generated in the web app'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "position": {
+    "x": 1178,
+    "y": 680,
+    "width": 710,
+    "height": 376,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
+}

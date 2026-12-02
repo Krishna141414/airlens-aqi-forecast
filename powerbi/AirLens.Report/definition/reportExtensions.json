@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/reportExtension/1.0.0/schema.json",
+  "name": "extension",
+  "entities": [
+    {
+      "name": "_Measures",
+      "measures": [
+        {
+          "name": "Selected Pollutant",
+          "expression": "SWITCH ( MIN ( 'Pollutant'[Pollutant Order] ), 0, [Avg PM2.5], 1, [Avg PM10], 2, [Avg NO2], 3, [Avg SO2], 4, [Avg CO], 5, [Avg O3] )",
+          "dataType": "Double",
+          "formatString": "#,0.0"
+        },
+        {
+          "name": "Selected Pollutant Title",
+          "expression": "VAR i = MIN ( 'Pollutant'[Pollutant Order] ) RETURN \"Monthly mean \" & CALCULATE ( MIN ( 'Pollutant'[Pollutant] ), 'Pollutant'[Pollutant Order] = i ) & IF ( i = 4, \" (mg/m³)\", \" (µg/m³)\" )",
+          "dataType": "Text"
+        },
+        {
+          "name": "Predicted (picked or best model)",
+          "expression": "IF ( HASONEVALUE ( 'DimModel'[Model] ), [Avg Predicted AQI], VAR b = [Best Model Name] RETURN CALCULATE ( [Avg Predicted AQI], 'DimModel'[Model] = b ) )",
+          "dataType": "Double",
+          "formatString": "#,0.0"
+        },
+        {
+          "name": "Abs Error (picked or best model)",
+          "expression": "IF ( HASONEVALUE ( 'DimModel'[Model] ), [Abs Error], VAR b = [Best Model Name] RETURN CALCULATE ( [Abs Error], 'DimModel'[Model] = b ) )",
+          "dataType": "Double",
+          "formatString": "#,0.0"
+        },
+        {
+          "name": "Actual vs Predicted Title",
+          "expression": "\"Actual vs predicted next-day AQI, test period: \" & IF ( HASONEVALUE ( 'DimModel'[Model] ), SELECTEDVALUE ( 'DimModel'[Model] ), [Best Model Name] & \" (best model)\" )",
+          "dataType": "Text"
+        },
+        {
+          "name": "City Error Title",
+          "expression": "\"Mean absolute error by city: \" & IF ( HASONEVALUE ( 'DimModel'[Model] ), SELECTEDVALUE ( 'DimModel'[Model] ), [Best Model Name] & \" (best model)\" )",
+          "dataType": "Text"
+        },
+        {
+          "name": "Avg AQI Ink",
+          "expression": "IF ( [Avg AQI] > 300, \"#F7F3EE\", \"#0B0D10\" )",
+          "dataType": "Text"
+        }
+      ]
+    }
+  ]
+}
