@@ -10,6 +10,19 @@ htmx.config.historyCacheSize = 0;
 const root = document.documentElement;
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ---------- Cross-document view transitions (motion item 1) ----------
+   The browser skips a transition it can't run (e.g. a form POST that redirects) and rejects its
+   promises; without a handler that surfaces as an uncaught error. Skipping is fine, so swallow it. */
+const quietTransition = (e) => {
+  const vt = e.viewTransition;
+  if (!vt) return;
+  vt.ready?.catch(() => {});
+  vt.finished?.catch(() => {});
+  vt.updateCallbackDone?.catch(() => {});
+};
+window.addEventListener('pageswap', quietTransition);
+window.addEventListener('pagereveal', quietTransition);
+
 /* ---------- Theme ---------- */
 function syncToggles() {
   const dark = root.dataset.bsTheme === 'dark';
