@@ -42,6 +42,13 @@ table DimDate
 		isNameInferred
 		sourceColumn: [SeasonOrder]
 
+	/// First day of the month: a continuous axis for the monthly charts.
+	column 'Month Start' = DATE ( DimDate[Year], DimDate[Month], 1 )
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 5d0c7c52-6f0e-4c1c-9b1e-2f7b5a0d4e61
+		summarizeBy: none
+
 	partition DimDate = calculated
 		mode: import
 		source =
