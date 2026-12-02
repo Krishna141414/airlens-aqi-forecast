@@ -1,21 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "GasesBySeason",
-  "position": {
-    "x": 856,
-    "y": 84,
-    "z": 0,
-    "height": 188,
-    "width": 408,
-    "tabOrder": 0
-  },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
           "projections": [
             {
+              "queryRef": "DimDate.Season",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,15 +18,14 @@
                   "Property": "Season"
                 }
               },
-              "queryRef": "DimDate.Season",
-              "nativeQueryRef": "Season",
-              "active": true
+              "nativeQueryRef": "Season"
             }
           ]
         },
         "Y": {
           "projections": [
             {
+              "queryRef": "_Measures.Avg NO2",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -45,11 +36,11 @@
                   "Property": "Avg NO2"
                 }
               },
-              "queryRef": "_Measures.Avg NO2",
               "nativeQueryRef": "Avg NO2",
               "displayName": "NO₂"
             },
             {
+              "queryRef": "_Measures.Avg SO2",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -60,11 +51,11 @@
                   "Property": "Avg SO2"
                 }
               },
-              "queryRef": "_Measures.Avg SO2",
               "nativeQueryRef": "Avg SO2",
               "displayName": "SO₂"
             },
             {
+              "queryRef": "_Measures.Avg O3",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -75,11 +66,11 @@
                   "Property": "Avg O3"
                 }
               },
-              "queryRef": "_Measures.Avg O3",
               "nativeQueryRef": "Avg O3",
               "displayName": "O₃"
             },
             {
+              "queryRef": "_Measures.Avg CO",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -90,7 +81,6 @@
                   "Property": "Avg CO"
                 }
               },
-              "queryRef": "_Measures.Avg CO",
               "nativeQueryRef": "Avg CO",
               "displayName": "CO"
             }
@@ -210,8 +200,42 @@
             }
           }
         }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -226,7 +250,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Gases by season (µg/m³, CO mg/m³)'"
+                  "Value": "'Gases by season'"
                 }
               }
             }
@@ -239,14 +263,29 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Mean, µg/m³ (CO in mg/m³)'"
                 }
               }
             }
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 624,
+    "y": 84,
+    "width": 280,
+    "height": 363,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

@@ -3,7 +3,8 @@
 Usage (repo root):  .venv\\Scripts\\python.exe scripts\\check_powerbi_layout.py
 Checks each page for: 1280 x 720 canvas, visuals on the canvas and inside the 16px margins, no overlaps, 12px gaps
 between neighbours, a title and slicers in one header strip, no in-canvas page navigator, titles >= 12pt, labels >= 9pt,
-and enough room for every row, card value and date range that must show without a scroll bar.
+enough room for every row, card value and date range to show without a scroll bar, legends that fit on their line, and
+plots and bars tall enough to read.
 """
 from __future__ import annotations
 
@@ -17,12 +18,17 @@ REPORT = Path(__file__).resolve().parents[1] / "powerbi" / "AirLens.Report"
 W, H, MARGIN, GAP = 1280, 720, 16, 12
 MIN_TITLE, MIN_LABEL = 12, 9
 # Rows each visual must show at once. The pixel costs below were fitted to the pages as Desktop rendered them: they flag
-# every visual that was cut off there (heatmap 328px, seasons 158px, 80px per card value) and pass the ones that were not.
+# every visual that was cut off there (heatmap 328px, seasons 158px, category mix 224px with legend and axis, 80px per card
+# value) and pass the ones that were not. A 408px card showed five of the eight CPCB legend entries.
 ROWS = {
     "CityAvgAqi": 26, "PmByCity": 26, "ErrorByCity": 26, "Top10": 10, "MonthYearHeatmap": 12, "CorrelationMatrix": 7,
-    "SeasonalAqi": 4, "CategoryBySeason": 4, "MaeRmse": 4, "CategoryDistribution": 8, "FlaskForecasts": 4,
+    "SeasonalAqi": 4, "CategoryBySeason": 4, "MaeRmse": 4, "GasesBySeason": 4, "CategoryDistribution": 8, "FlaskForecasts": 4,
 }
-CHART_FRAME, SUBTITLE, LEGEND, AXIS, BAR, BAR_TIGHT = 60, 18, 25, 20, 25, 20
+CHART_FRAME, SUBTITLE, LEGEND, AXIS, BAR, BAR_TIGHT = 70, 18, 40, 35, 24, 20.4
+LEGEND_CHAR, LEGEND_ENTRY, CHART_PAD = 6.1, 22, 20
+MIN_PLOT = 60  # height left for the plot itself; "Gases by season" had about 43 and was unreadable
+MIN_LABELLED_BAR = 11  # height per bar when every bar carries a 9pt value
+CATEGORIES = ["Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe", "Beyond scale (>500)", "Unavailable"]
 TABLE_FRAME, TABLE_ROW, CARD_VALUE, RANGE_SLICER = 91, 19.5, 90, (300, 100)
 PAGES = ["Air Quality Overview", "City-Wise Analysis", "Pollutant & Seasonal", "ML Prediction Analysis"]
 
@@ -66,16 +72,35 @@ def capacity(name: str, v: dict, w: float, h: float) -> str | None:
         return f"date range is {w:g} x {h:g}, needs {RANGE_SLICER}" if w < RANGE_SLICER[0] or h < RANGE_SLICER[1] else None
     if kind.endswith("BarChart") and name not in ROWS:
         return "bar chart without an entry in ROWS"
-    if not rows:
-        return None
     if kind in ("tableEx", "pivotTable"):
-        need = TABLE_FRAME + rows * (TABLE_ROW + 2 * float(literal(v, "grid", "rowPadding") or 3))
-    else:
-        tight = float(literal(v, "categoryAxis", "preferredCategoryWidth") or 20) <= 10
-        need = CHART_FRAME + rows * (BAR_TIGHT if tight else BAR)
-        need += SUBTITLE * (literal(v, "subTitle", "show", True) == "true") + LEGEND * (literal(v, "legend", "show") == "true")
-        need += AXIS * (literal(v, "valueAxis", "show") != "false")
-    return f"{rows} rows need {need:.0f}px, has {h:g}px" if h < need else None
+        need = TABLE_FRAME + rows * (TABLE_ROW + 2 * float(literal(v, "grid", "rowPadding") or 3)) if rows else 0
+        return f"{rows} rows need {need:.0f}px, has {h:g}px" if h < need else None
+    if not kind.endswith("Chart"):
+        return None
+    roles = v["query"]["queryState"]
+    bars = [q.get("displayName") or q["nativeQueryRef"] for q in roles["Y"]["projections"]]
+    has_legend = literal(v, "legend", "show") == "true"
+    why = []
+    if has_legend:
+        entries = CATEGORIES if "Series" in roles else bars
+        need_w = sum(len(e) * LEGEND_CHAR + LEGEND_ENTRY for e in entries)
+        if need_w > w - CHART_PAD:
+            why.append(f"legend needs {need_w:.0f}px, has {w - CHART_PAD:g}px")
+    plot = h - CHART_FRAME - SUBTITLE * (literal(v, "subTitle", "show", True) == "true") - LEGEND * has_legend
+    if not kind.endswith("BarChart"):
+        plot -= AXIS
+        if plot < MIN_PLOT:
+            why.append(f"plot is only {plot:.0f}px high, needs {MIN_PLOT}")
+        return "; ".join(why) or None
+    plot -= AXIS * (literal(v, "valueAxis", "show") != "false")
+    row = BAR_TIGHT if float(literal(v, "categoryAxis", "preferredCategoryWidth") or 20) <= 10 else BAR
+    if plot < rows * row:
+        why.append(f"{rows} rows need {rows * row:.0f}px of plot, has {plot:.0f}px")
+    if literal(v, "labels", "show") == "true" and len(bars) > 1:
+        bar = plot / rows * 0.8 / len(bars)
+        if bar < MIN_LABELLED_BAR:
+            why.append(f"bars are {bar:.1f}px high, too thin for their labels ({MIN_LABELLED_BAR}px)")
+    return "; ".join(why) or None
 
 
 def check_page(page_dir: Path) -> tuple[str, int, list[str]]:

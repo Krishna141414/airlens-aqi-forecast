@@ -228,8 +228,10 @@ def city() -> None:
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
     tight(v)
     pm = {"_Measures.Avg PM2.5": ACCENT, "_Measures.Avg PM10": TEXT2}
-    v = p.add("clusteredBarChart", "PmByCity", cx(3), TOP, span(3), BOTTOM - TOP, ["Category:DimCity.City", *[f"Y:{m}" for m in pm]], "PM2.5 and PM10 by city (\u00b5g/m\u00b3)")
-    series(v, pm)
+    v = p.add("clusteredBarChart", "PmByCity", cx(3), TOP, span(3), BOTTOM - TOP, ["Category:DimCity.City", *[f"Y:{m}" for m in pm]], "PM2.5 and PM10 by city")
+    pbir("visuals", "subtitle", v, "--text", "Mean, \u00b5g/m\u00b3. Cyan: PM2.5, grey: PM10", "--show")
+    series(v, pm, legend=False)
+    pbir("set", f"{v}.legend.show", "--value", "false")
     sort(v, "_Measures.Avg PM2.5", "Descending")
     tight(v)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
@@ -251,40 +253,51 @@ def pollutant() -> None:
     p = Page("Pollutant & Seasonal").reset()
     p.header([("City", "DimCity.City", "City"), ("Pollutant", "Pollutant.Pollutant", "Pollutant"), ("Year", "DimDate.Year", "Year"), ("Season", "DimDate.Season", "Season")])
     pbir("set", f"{p.path}/SlicerPollutant.Visual.selection.singleSelect", "--value", "true")
-    # Three stacks of 4 columns. Heights come from the rows each visual must show without a scroll bar.
-    third = (BOTTOM - TOP - 2 * G) // 3
-    y2, y3 = TOP + third + G, TOP + 2 * (third + G)
-    heat = 360
-    gas, season = 188, 184
+    # Not the 12-column grid: widths follow the content. The legend of the category mix needs about 620px, the heatmap and
+    # correlation matrix 330px, and the gases chart the height of two rows of small charts.
+    small, gas_w, side = 292, 280, 348
+    r1, r2, mix = 167, 184, 245
+    x2, x3, x4 = M + small + G, M + 2 * (small + G), M + 2 * (small + G) + gas_w + G
+    y2, y3 = TOP + r1 + G, TOP + r1 + r2 + 2 * G
+    heat = 365
     for i, (name, label) in enumerate([("PM2.5", "Days by PM2.5 level (last bin = 300+)"), ("PM10", "Days by PM10 level (last bin = 500+)")]):
-        v = p.add("clusteredColumnChart", "Dist" + name.replace(".", ""), cx(0), (TOP, y2)[i], span(4), third, [f"Category:cleaned_air_quality.{name} Bin", f"Y:_Measures.{name} Days"], label)
+        v = p.add("clusteredColumnChart", "Dist" + name.replace(".", ""), (M, x2)[i], TOP, small, r1, [f"Category:cleaned_air_quality.{name} Bin", f"Y:_Measures.{name} Days"], label)
         pbir("set", f"{v}.dataPoint.fill", "--value", TEXT2)
         pbir("set", f"{v}.categoryAxis.axisType", "--value", "Scalar")
         pbir("set", f"{v}.valueAxis.labelDisplayUnits", "--value", 1)  # plain numbers, so the axis starts at 0 and not "0K"
         sort(v, f"cleaned_air_quality.{name} Bin")
-    v = p.add("lineChart", "PollutantTrend", cx(0), y3, span(4), BOTTOM - y3, ["Category:DimDate.Month Start", "Y:_Measures.Selected Pollutant"], "Monthly mean of the pollutant picked")
+    v = p.add("lineChart", "PollutantTrend", M, y2, small, r2, ["Category:DimDate.Month Start", "Y:_Measures.Selected Pollutant"], "Monthly mean of the pollutant picked")
     title_by(v, "Selected Pollutant Title")
     line(v, "Selected Pollutant")
     gases = {"Avg NO2": ACCENT, "Avg SO2": TEXT2, "Avg O3": TEXT, "Avg CO": "#1F6F8B"}
-    v = p.add("clusteredColumnChart", "GasesBySeason", cx(8), TOP, span(4), gas, ["Category:DimDate.Season", *[f"Y:_Measures.{g}" for g in gases]], "Gases by season (\u00b5g/m\u00b3, CO mg/m\u00b3)")
+    v = p.add("clusteredBarChart", "GasesBySeason", x3, TOP, gas_w, r1 + G + r2, ["Category:DimDate.Season", *[f"Y:_Measures.{g}" for g in gases]], "Gases by season")
+    pbir("visuals", "subtitle", v, "--text", "Mean, \u00b5g/m\u00b3 (CO in mg/m\u00b3)", "--show")
     series(v, {f"_Measures.{g}": c for g, c in gases.items()})
     sort(v, "DimDate.Season")
-    v = p.add("pivotTable", "CorrelationMatrix", cx(4), TOP + heat + G, span(4), BOTTOM - TOP - heat - G, ["Rows:PollutantY.Variable Y", "Columns:PollutantX.Variable X", "Values:_Measures.Correlation"], "Correlation: AQI and pollutants")
+    labels(v, 1)
+    pbir("set", f"{v}.valueAxis.show", "--value", "false")
+    v = p.add("pivotTable", "CorrelationMatrix", x4, TOP + heat + G, side, BOTTOM - TOP - heat - G, ["Rows:PollutantY.Variable Y", "Columns:PollutantX.Variable X", "Values:_Measures.Correlation"], "Correlation: AQI and pollutants")
     pbir("visuals", "cf", v, "--gradient", "--field", "_Measures.Correlation", "--min-color", SURFACE, "--max-color", "#1F6F8B", "--on", "values.backColor")
     subtotals_off(v)
-    v = p.add("pivotTable", "MonthYearHeatmap", cx(4), TOP, span(4), heat, ["Rows:DimDate.MonthName", "Columns:DimDate.Year", "Values:_Measures.Avg AQI"], "Monthly AQI heatmap (month by year)")
+    v = p.add("pivotTable", "MonthYearHeatmap", x4, TOP, side, heat, ["Rows:DimDate.MonthName", "Columns:DimDate.Year", "Values:_Measures.Avg AQI"], "Monthly AQI heatmap")
     matrix_by_aqi(v)
     subtotals_off(v)
-    v = p.add("clusteredBarChart", "SeasonalAqi", cx(8), TOP + gas + G, span(4), season, ["Category:DimDate.Season", "Y:_Measures.Avg AQI"], "Mean AQI by season")
+    pbir("set", f"{v}.grid.rowPadding", "--value", 1)
+    pbir("set", f"{v}.columnHeaders.columnAdjustment", "--value", "growToFit")  # fill the card, no empty strip on the right
+    v = p.add("clusteredBarChart", "SeasonalAqi", x2, y2, small, r2, ["Category:DimDate.Season", "Y:_Measures.Avg AQI"], "Mean AQI by season")
     fill_by(v, "Avg AQI Colour")
     sort(v, "DimDate.Season")
     tight(v)
     labels(v, 0)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
-    v = p.add("hundredPercentStackedBarChart", "CategoryBySeason", cx(8), TOP + gas + season + 2 * G, span(4), BOTTOM - TOP - gas - season - 2 * G, ["Category:DimDate.Season", "Series:DimCategory.AQI_Category", "Y:_Measures.Total Records"], "CPCB category mix by season")
+    v = p.add("hundredPercentStackedBarChart", "CategoryBySeason", M, y3, 2 * (small + G) + gas_w, mix, ["Category:DimDate.Season", "Series:DimCategory.AQI_Category", "Y:_Measures.Total Records"], "CPCB category mix by season")
     series(v, {f"DimCategory.AQI_Category={c}": col for c, col in AQI.items()})
     sort(v, "DimDate.Season")
     tight(v)
+    labels(v)  # a 100% chart labels each segment with its share, so the percentage axis is not needed
+    for c in AQI:
+        pbir("set", f"{v}.labels.series(DimCategory.AQI_Category={c}).color", "--value", "#0B0D10" if c in ("Good", "Satisfactory", "Moderate", "Poor") else "#F7F3EE")
+    pbir("set", f"{v}.valueAxis.show", "--value", "false")
 
 
 def ml() -> None:
@@ -309,7 +322,7 @@ def ml() -> None:
         pbir("set", f"{v}.padding.default.paddingSelection", "--value", "Narrow")
         fixed.append(f"Card{name}")
     y2 = TOP + top_h + G
-    h = (BOTTOM - y2 - G) // 2
+    h = 222  # the table needs 169px for its four rows, the labelled MAE/RMSE bars 220px
     y3 = y2 + h + G
     v = p.add("lineChart", "ActualVsPredicted", cx(0), y2, span(6), h, ["Category:DimDate.Date", "Y:_Measures.Avg Actual AQI", "Y:_Measures.Predicted (picked or best model)"], "Actual vs predicted next-day AQI")
     title_by(v, "Actual vs Predicted Title")

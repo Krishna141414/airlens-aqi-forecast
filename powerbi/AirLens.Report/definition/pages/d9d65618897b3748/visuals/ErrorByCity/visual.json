@@ -1,14 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ErrorByCity",
-  "position": {
-    "x": 961,
-    "y": 84,
-    "z": 0,
-    "height": 620,
-    "width": 303,
-    "tabOrder": 0
-  },
   "visual": {
     "visualType": "clusteredBarChart",
     "query": {
@@ -16,6 +7,7 @@
         "Category": {
           "projections": [
             {
+              "queryRef": "DimCity.City",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,15 +18,14 @@
                   "Property": "City"
                 }
               },
-              "queryRef": "DimCity.City",
-              "nativeQueryRef": "City",
-              "active": true
+              "nativeQueryRef": "City"
             }
           ]
         },
         "Y": {
           "projections": [
             {
+              "queryRef": "_Measures.Abs Error (picked or best model)",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -46,7 +37,6 @@
                   "Property": "Abs Error (picked or best model)"
                 }
               },
-              "queryRef": "_Measures.Abs Error (picked or best model)",
               "nativeQueryRef": "Abs Error (picked or best model)"
             }
           ]
@@ -144,6 +134,7 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -160,8 +151,8 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Schema": "extension",
-                      "Entity": "_Measures"
+                      "Entity": "_Measures",
+                      "Schema": "extension"
                     }
                   },
                   "Property": "City Error Title"
@@ -191,7 +182,15 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 961,
+    "y": 84,
+    "width": 303,
+    "height": 620,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

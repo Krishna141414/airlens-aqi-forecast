@@ -25,3 +25,18 @@ def test_checker_reports_a_moved_visual(tmp_path, change, message):
     visual["position"].update(change)
     f.write_text(json.dumps(visual), encoding="utf-8")
     assert any(message in line for line in layout.check_page(page)[2])
+
+
+def visual(name):
+    return json.loads(next((layout.REPORT / "definition" / "pages").glob(f"*/visuals/{name}/visual.json")).read_text(encoding="utf-8-sig"))["visual"]
+
+
+def test_checker_reports_what_desktop_cut_off():
+    """Sizes that were cut off or unreadable in Power BI Desktop during the page 3 review."""
+    mix = visual("CategoryBySeason")
+    mix["objects"]["valueAxis"] = [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}}}]
+    why = layout.capacity("CategoryBySeason", mix, 408, 224)
+    assert "legend needs" in why and "4 rows need" in why
+    gases = visual("GasesBySeason")
+    assert "too thin" in layout.capacity("GasesBySeason", gases, 408, 188)
+    assert "plot is only" in layout.capacity("GasesBySeason", {**gases, "visualType": "clusteredColumnChart"}, 408, 188)

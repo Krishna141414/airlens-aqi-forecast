@@ -1,14 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "PollutantTrend",
-  "position": {
-    "x": 16,
-    "y": 504,
-    "z": 0,
-    "height": 200,
-    "width": 408,
-    "tabOrder": 0
-  },
   "visual": {
     "visualType": "lineChart",
     "query": {
@@ -16,6 +7,7 @@
         "Category": {
           "projections": [
             {
+              "queryRef": "DimDate.Month Start",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,15 +18,14 @@
                   "Property": "Month Start"
                 }
               },
-              "queryRef": "DimDate.Month Start",
-              "nativeQueryRef": "Month Start",
-              "active": true
+              "nativeQueryRef": "Month Start"
             }
           ]
         },
         "Y": {
           "projections": [
             {
+              "queryRef": "_Measures.Selected Pollutant",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -46,7 +37,6 @@
                   "Property": "Selected Pollutant"
                 }
               },
-              "queryRef": "_Measures.Selected Pollutant",
               "nativeQueryRef": "Selected Pollutant"
             }
           ]
@@ -88,6 +78,7 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -104,8 +95,8 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Schema": "extension",
-                      "Entity": "_Measures"
+                      "Entity": "_Measures",
+                      "Schema": "extension"
                     }
                   },
                   "Property": "Selected Pollutant Title"
@@ -128,7 +119,15 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 16,
+    "y": 263,
+    "width": 292,
+    "height": 184,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

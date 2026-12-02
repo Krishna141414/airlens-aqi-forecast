@@ -1,14 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "MaeRmse",
-  "position": {
-    "x": 646,
-    "y": 300,
-    "z": 0,
-    "height": 196,
-    "width": 303,
-    "tabOrder": 0
-  },
   "visual": {
     "visualType": "clusteredBarChart",
     "query": {
@@ -16,6 +7,7 @@
         "Category": {
           "projections": [
             {
+              "queryRef": "DimModel.Model",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,15 +18,14 @@
                   "Property": "Model"
                 }
               },
-              "queryRef": "DimModel.Model",
-              "nativeQueryRef": "Model",
-              "active": true
+              "nativeQueryRef": "Model"
             }
           ]
         },
         "Y": {
           "projections": [
             {
+              "queryRef": "_Measures.Test MAE",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -45,10 +36,10 @@
                   "Property": "Test MAE"
                 }
               },
-              "queryRef": "_Measures.Test MAE",
               "nativeQueryRef": "Test MAE"
             },
             {
+              "queryRef": "_Measures.Test RMSE",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -59,7 +50,6 @@
                   "Property": "Test RMSE"
                 }
               },
-              "queryRef": "_Measures.Test RMSE",
               "nativeQueryRef": "Test RMSE"
             }
           ]
@@ -197,6 +187,7 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -231,7 +222,15 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 646,
+    "y": 300,
+    "width": 303,
+    "height": 222,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }
