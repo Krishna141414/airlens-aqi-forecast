@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 576" width="1040" height="576" role="img" aria-labelledby="architecture-title architecture-desc" font-family="Geist, 'Segoe UI', system-ui, sans-serif">
+  <title id="architecture-title">AirLens architecture</title>
+  <desc id="architecture-desc">The Kaggle CSV feeds a Jupyter notebook that saves trained pipelines; the Flask app loads them, stores readings and forecasts in SQLite, and both sides export CSVs to Power BI. The notebook and the app import the same aqi_core package.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#8A96A8"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#40E0FF"/></marker>
+    <style>
+      .box { fill: #151A21; stroke: #273140; stroke-width: 1; }
+      .name { fill: #E9EEF5; font-size: 16px; font-weight: 600; }
+      .sub { fill: #8A96A8; font-size: 12px; font-family: 'Geist Mono', Consolas, monospace; }
+      .line { fill: none; stroke: #8A96A8; stroke-width: 1.25; marker-end: url(#arrow); }
+      .shared { fill: none; stroke: #40E0FF; stroke-width: 1.25; marker-end: url(#arrow-accent); }
+      .label { fill: #8A96A8; font-size: 11px; font-family: 'Geist Mono', Consolas, monospace; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="1040" height="576" rx="12" fill="#0B0D10"/>
+
+  <!-- connectors first, so boxes sit on top -->
+  <path class="line" d="M200 84 H256"/>
+  <path class="line" d="M460 84 H516"/>
+  <path class="line" d="M720 84 H776"/>
+  <path class="shared" d="M520 220 H408 Q400 220 400 212 V124"/>
+  <path class="shared" d="M720 220 H832 Q840 220 840 212 V124"/>
+  <path class="line" d="M940 120 V316"/>
+  <path class="line" d="M320 120 V348 Q320 356 328 356 H516"/>
+  <path class="line" d="M780 356 H724"/>
+  <path class="line" d="M620 392 V452"/>
+
+  <text class="label" x="488" y="70">saves</text>
+  <text class="label" x="748" y="70">loads</text>
+  <text class="label" x="460" y="206">imports</text>
+  <text class="label" x="780" y="206">imports</text>
+  <text class="label" x="972" y="276">stores</text>
+  <text class="label" x="420" y="342">4 CSVs</text>
+  <text class="label" x="750" y="342">1 CSV</text>
+
+  <rect class="box" x="40" y="48" width="160" height="72" rx="8"/>
+  <text class="name" x="56" y="80">Kaggle dataset</text>
+  <text class="sub" x="56" y="102">city_day.csv</text>
+
+  <rect class="box" x="260" y="48" width="200" height="72" rx="8"/>
+  <text class="name" x="276" y="80">Jupyter notebook</text>
+  <text class="sub" x="276" y="102">clean, chart, train</text>
+
+  <rect class="box" x="520" y="48" width="200" height="72" rx="8"/>
+  <text class="name" x="536" y="80">Artifacts</text>
+  <text class="sub" x="536" y="102">3 pipelines, metrics</text>
+
+  <rect class="box" x="780" y="48" width="220" height="72" rx="8"/>
+  <text class="name" x="796" y="80">Flask app</text>
+  <text class="sub" x="796" y="102">forecasts, never trains</text>
+
+  <rect x="520" y="184" width="200" height="72" rx="8" fill="#12232B" stroke="#40E0FF"/>
+  <text class="name" x="536" y="216">aqi_core</text>
+  <text class="sub" x="536" y="238">one set of features</text>
+
+  <rect class="box" x="520" y="320" width="200" height="72" rx="8"/>
+  <text class="name" x="536" y="352">CSV exports</text>
+  <text class="sub" x="536" y="374">outputs/powerbi</text>
+
+  <rect class="box" x="780" y="320" width="220" height="72" rx="8"/>
+  <text class="name" x="796" y="352">SQLite</text>
+  <text class="sub" x="796" y="374">readings, users, forecasts</text>
+
+  <rect class="box" x="520" y="456" width="200" height="72" rx="8"/>
+  <text class="name" x="536" y="488">Power BI</text>
+  <text class="sub" x="536" y="510">4 report pages</text>
+</svg>

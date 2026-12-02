@@ -8,6 +8,7 @@ data/raw/
 CLAUDE.md
 BUILD_PROMPT.md
 docs/PLAN.md
+docs/YOUR_STEPS.md
 app/static/dist/
 .ipynb_checkpoints/
 .pytest_cache/
