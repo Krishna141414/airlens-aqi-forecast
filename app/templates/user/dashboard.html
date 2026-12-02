@@ -21,7 +21,7 @@
   </div>
   <div class="stat-tile card">
     <p class="stat-label">Highest day</p>
-    <p class="stat-value num-tight">{{ kpi.highest.aqi }}</p>
+    <p class="stat-value num-tight">{{ kpi.highest.aqi|thousands }}</p>
     <p class="stat-meta">{{ kpi.highest.city }}, {{ kpi.highest.date.strftime('%d %b %Y') }} {{ dq_badge(kpi.highest.city) }}</p>
   </div>
   <div class="stat-tile card">

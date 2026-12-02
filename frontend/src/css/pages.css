@@ -61,6 +61,11 @@
 .field { display: grid; gap: var(--space-1); min-width: min(100%, 12rem); flex: 1 1 12rem; }
 .field .form-label { margin: 0; }
 .field-actions { flex: 0 0 auto; min-width: 0; }
+/* A hint under one field must not push its neighbours down: line the controls up from the top instead. */
+@media (min-width: 48rem) {
+  .filter-bar:has(.form-hint) { align-items: flex-start; }
+  .filter-bar:has(.form-hint) .field-actions { padding-top: calc(1lh + var(--space-1)); }
+}
 .form-select { min-height: 2.5rem; background-color: var(--surface-2); border-color: var(--border); color: var(--text); }
 .form-select:focus { border-color: var(--accent); }
 .results { min-height: 8rem; }
