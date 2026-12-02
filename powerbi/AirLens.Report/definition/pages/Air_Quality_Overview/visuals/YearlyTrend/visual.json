@@ -1,5 +1,14 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "YearlyTrend",
+  "position": {
+    "x": 856,
+    "y": 450,
+    "z": 0,
+    "height": 254,
+    "width": 408,
+    "tabOrder": 0
+  },
   "visual": {
     "visualType": "clusteredColumnChart",
     "query": {
@@ -7,7 +16,6 @@
         "Category": {
           "projections": [
             {
-              "queryRef": "DimDate.Year",
               "field": {
                 "Column": {
                   "Expression": {
@@ -18,14 +26,15 @@
                   "Property": "Year"
                 }
               },
-              "nativeQueryRef": "Year"
+              "queryRef": "DimDate.Year",
+              "nativeQueryRef": "Year",
+              "active": true
             }
           ]
         },
         "Y": {
           "projections": [
             {
-              "queryRef": "_Measures.Avg AQI",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -36,6 +45,7 @@
                   "Property": "Avg AQI"
                 }
               },
+              "queryRef": "_Measures.Avg AQI",
               "nativeQueryRef": "Avg AQI"
             }
           ]
@@ -142,7 +152,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -177,15 +186,7 @@
           }
         }
       ]
-    }
-  },
-  "position": {
-    "x": 856,
-    "y": 450,
-    "width": 408,
-    "height": 254,
-    "z": 0,
-    "tabOrder": 0
-  },
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }

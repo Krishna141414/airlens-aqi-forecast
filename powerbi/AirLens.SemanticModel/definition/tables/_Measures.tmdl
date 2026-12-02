@@ -206,6 +206,7 @@ table _Measures
 
 	column Placeholder
 		isHidden
+		lineageTag: c3a31e25-992d-43b3-af44-8285340e9d87
 		isNameInferred
 		sourceColumn: [Placeholder]
 

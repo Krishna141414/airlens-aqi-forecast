@@ -3,6 +3,7 @@ table DimCity
 	lineageTag: efcd9d97-f1ce-403b-b6df-89508ea07de1
 
 	column City
+		lineageTag: 19d53a25-67a0-4b91-a7c5-c16db8b9a43c
 		isNameInferred
 		sourceColumn: [City]
 

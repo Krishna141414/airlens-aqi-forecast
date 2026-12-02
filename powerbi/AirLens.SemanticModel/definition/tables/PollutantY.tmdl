@@ -3,12 +3,14 @@ table PollutantY
 	lineageTag: eb766bca-6fb5-4d1b-be54-a1ec0894b7ee
 
 	column 'Variable Y'
+		lineageTag: 94c957ae-8c88-4f00-815b-683cb6fae31b
 		isNameInferred
 		sourceColumn: [Variable Y]
 		sortByColumn: OrderY
 
 	column OrderY
 		isHidden
+		lineageTag: 15d4ebdd-82d4-4e74-ae54-013547922c4c
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [OrderY]

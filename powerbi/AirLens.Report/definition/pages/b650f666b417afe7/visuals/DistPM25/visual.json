@@ -1,5 +1,14 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "DistPM25",
+  "position": {
+    "x": 16,
+    "y": 84,
+    "z": 0,
+    "height": 280,
+    "width": 303,
+    "tabOrder": 0
+  },
   "visual": {
     "visualType": "clusteredColumnChart",
     "query": {
@@ -7,7 +16,6 @@
         "Category": {
           "projections": [
             {
-              "queryRef": "cleaned_air_quality.PM2.5 Bin",
               "field": {
                 "Column": {
                   "Expression": {
@@ -18,14 +26,15 @@
                   "Property": "PM2.5 Bin"
                 }
               },
-              "nativeQueryRef": "PM2.5 Bin"
+              "queryRef": "cleaned_air_quality.PM2.5 Bin",
+              "nativeQueryRef": "PM2.5 Bin",
+              "active": true
             }
           ]
         },
         "Y": {
           "projections": [
             {
-              "queryRef": "_Measures.PM2.5 Days",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -36,6 +45,7 @@
                   "Property": "PM2.5 Days"
                 }
               },
+              "queryRef": "_Measures.PM2.5 Days",
               "nativeQueryRef": "PM2.5 Days"
             }
           ]
@@ -92,7 +102,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -127,15 +136,7 @@
           }
         }
       ]
-    }
-  },
-  "position": {
-    "x": 16,
-    "y": 84,
-    "width": 303,
-    "height": 280,
-    "z": 0,
-    "tabOrder": 0
-  },
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }

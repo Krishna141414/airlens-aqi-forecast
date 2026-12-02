@@ -6,11 +6,13 @@ table DimDate
 	column Date
 		isUnique
 		formatString: yyyy-mm-dd
+		lineageTag: 9a74d28a-28d8-4f21-b55b-af25b89c3dd1
 		isNameInferred
 		sourceColumn: [Date]
 
 	column Year
 		formatString: 0
+		lineageTag: 8608e3f8-4900-449c-8c78-398652a1de86
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Year]
@@ -18,26 +20,31 @@ table DimDate
 	column Month
 		isHidden
 		formatString: 0
+		lineageTag: 53b3350a-9185-427c-8374-212ca605d97d
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Month]
 
 	column MonthName
+		lineageTag: 5c456481-0b3a-4475-888d-45a67bde43af
 		isNameInferred
 		sourceColumn: [MonthName]
 		sortByColumn: Month
 
 	column YearMonth
+		lineageTag: 5f6f12af-928d-42b1-b02e-0b248cf082c3
 		isNameInferred
 		sourceColumn: [YearMonth]
 
 	column Season
+		lineageTag: 2e9adae1-fc16-401e-b881-9182c6db9157
 		isNameInferred
 		sourceColumn: [Season]
 		sortByColumn: SeasonOrder
 
 	column SeasonOrder
 		isHidden
+		lineageTag: e1347af2-d02f-46b4-9af6-82af3331a243
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [SeasonOrder]

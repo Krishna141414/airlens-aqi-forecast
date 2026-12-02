@@ -3,17 +3,20 @@ table DimCategory
 	lineageTag: 2cc605df-e958-4c65-80c1-71dbbe9e6a17
 
 	column AQI_Category
+		lineageTag: ee31c97c-5047-414b-9787-f67df02978fc
 		isNameInferred
 		sourceColumn: [AQI_Category]
 		sortByColumn: CategoryOrder
 
 	column CategoryOrder
 		isHidden
+		lineageTag: 07f1fa95-f933-49d3-b328-18bcd52ae08f
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [CategoryOrder]
 
 	column 'AQI Range'
+		lineageTag: 063985de-5328-4888-bc87-b526ac4ea665
 		isNameInferred
 		sourceColumn: [AQI Range]
 

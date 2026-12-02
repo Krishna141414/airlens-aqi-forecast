@@ -3,6 +3,7 @@ table DimModel
 	lineageTag: 16051d44-3267-4040-99b5-1225432ba98e
 
 	column Model
+		lineageTag: 2bece30c-8ac3-4d8f-9051-1c76df9535af
 		isNameInferred
 		sourceColumn: [Model]
 

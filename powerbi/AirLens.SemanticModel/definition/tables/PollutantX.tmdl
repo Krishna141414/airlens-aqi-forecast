@@ -3,12 +3,14 @@ table PollutantX
 	lineageTag: 8e6db0ed-86a5-4453-83c3-6fc482d1912e
 
 	column 'Variable X'
+		lineageTag: bf8fba99-47c8-4a75-a449-49cd51aefb46
 		isNameInferred
 		sourceColumn: [Variable X]
 		sortByColumn: OrderX
 
 	column OrderX
 		isHidden
+		lineageTag: c0ba326e-2a0e-4571-a567-518222216978
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [OrderX]
