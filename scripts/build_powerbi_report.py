@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PBI = ROOT / "powerbi"
+PBI = Path(os.environ.get("AIRLENS_PBI", ROOT / "powerbi"))  # override to try a layout on a copy
 PBIR = Path(os.environ["APPDATA"]) / "Python" / "Python312" / "Scripts" / "pbir.exe"
 R = "AirLens.Report"
 
@@ -181,6 +181,16 @@ def tight(visual: str) -> None:
     pbir("set", f"{visual}.categoryAxis.preferredCategoryWidth", "--value", 10)
 
 
+def thick(visual: str) -> None:
+    """Less air between categories. Bars thinner than their 9pt labels lose the labels or overlap them."""
+    pbir("set", f"{visual}.categoryAxis.innerPadding", "--value", 10)
+
+
+def roomy(visual: str) -> None:
+    """Trim the card padding so all 26 cities fit without a scroll bar."""
+    pbir("visuals", "padding", visual, "--top", 4, "--bottom", 2)
+
+
 def labels(visual: str, precision: int | None = None) -> None:
     pbir("set", f"{visual}.labels.show", "--value", "true")
     if precision is not None:
@@ -227,6 +237,7 @@ def city() -> None:
     sort(v, "_Measures.Avg AQI", "Descending")
     labels(v, 0)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
+    roomy(v)
     tight(v)
     pm = {"_Measures.Avg PM2.5": ACCENT, "_Measures.Avg PM10": TEXT2}
     v = p.add("clusteredBarChart", "PmByCity", cx(3), TOP, span(3), BOTTOM - TOP, ["Category:DimCity.City", *[f"Y:{m}" for m in pm]], "PM2.5 and PM10 by city")
@@ -234,6 +245,7 @@ def city() -> None:
     series(v, pm, legend=False)
     pbir("set", f"{v}.legend.show", "--value", "false")
     sort(v, "_Measures.Avg PM2.5", "Descending")
+    roomy(v)
     tight(v)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
     h1 = 300
@@ -275,6 +287,7 @@ def pollutant() -> None:
     pbir("visuals", "subtitle", v, "--text", "Mean, \u00b5g/m\u00b3 (CO in mg/m\u00b3)", "--show")
     series(v, {f"_Measures.{g}": c for g, c in gases.items()})
     sort(v, "DimDate.Season")
+    thick(v)
     labels(v, 1)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
     v = p.add("pivotTable", "CorrelationMatrix", x4, TOP + heat + G, side, BOTTOM - TOP - heat - G, ["Rows:PollutantY.Variable Y", "Columns:PollutantX.Variable X", "Values:_Measures.Correlation"], "Correlation: AQI and pollutants")
@@ -295,10 +308,11 @@ def pollutant() -> None:
     series(v, {f"DimCategory.AQI_Category={c}": col for c, col in AQI.items()})
     sort(v, "DimDate.Season")
     tight(v)
+    thick(v)
     labels(v, 0)  # the measure itself is a percentage, so the labels read "30%" and the axis is not needed
     pbir("set", f"{v}.labels.labelDisplayUnits", "--value", 1)
-    for c in AQI:
-        pbir("set", f"{v}.labels.series(DimCategory.AQI_Category={c}).color", "--value", "#0B0D10" if c in ("Good", "Satisfactory", "Moderate", "Poor") else "#F7F3EE")
+    for k, val in {"color": TEXT, "enableBackground": "true", "backgroundColor": "#0B0D10", "backgroundTransparency": 30}.items():
+        pbir("set", f"{v}.labels.{k}", "--value", val)  # one dark chip reads on every band colour; Desktop ignores label colours per series
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
 
 
@@ -345,6 +359,7 @@ def ml() -> None:
     series(v, {"_Measures.Test MAE": TEXT2, "_Measures.Test RMSE": ACCENT})
     sort(v, "_Measures.Test RMSE", "Ascending")
     tight(v)
+    thick(v)
     labels(v, 1)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")
     v = p.add("tableEx", "FlaskForecasts", cx(0), y3, span(6), BOTTOM - y3,
@@ -363,6 +378,7 @@ def ml() -> None:
     pbir("visuals", "subtitle", v, "--text", "Mean absolute error in AQI points, test period", "--show")
     pbir("set", f"{v}.dataPoint.fill", "--value", TEXT2)
     sort(v, "_Measures.Abs Error (picked or best model)", "Descending")
+    roomy(v)
     tight(v)
     labels(v, 0)
     pbir("set", f"{v}.valueAxis.show", "--value", "false")

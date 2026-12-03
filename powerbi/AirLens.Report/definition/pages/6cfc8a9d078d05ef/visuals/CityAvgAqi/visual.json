@@ -1,14 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "CityAvgAqi",
-  "position": {
-    "x": 16,
-    "y": 84,
-    "z": 0,
-    "height": 620,
-    "width": 303,
-    "tabOrder": 0
-  },
   "visual": {
     "visualType": "clusteredBarChart",
     "query": {
@@ -16,6 +7,7 @@
         "Category": {
           "projections": [
             {
+              "queryRef": "DimCity.City",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,15 +18,14 @@
                   "Property": "City"
                 }
               },
-              "queryRef": "DimCity.City",
-              "nativeQueryRef": "City",
-              "active": true
+              "nativeQueryRef": "City"
             }
           ]
         },
         "Y": {
           "projections": [
             {
+              "queryRef": "_Measures.Avg AQI",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -45,7 +36,6 @@
                   "Property": "Avg AQI"
                 }
               },
-              "queryRef": "_Measures.Avg AQI",
               "nativeQueryRef": "Avg AQI"
             }
           ]
@@ -159,6 +149,7 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -199,8 +190,36 @@
             }
           }
         }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            }
+          }
+        }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 16,
+    "y": 84,
+    "width": 303,
+    "height": 620,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

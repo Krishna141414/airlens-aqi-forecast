@@ -1,14 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "DistPM10",
-  "position": {
-    "x": 320,
-    "y": 84,
-    "z": 0,
-    "height": 167,
-    "width": 292,
-    "tabOrder": 0
-  },
   "visual": {
     "visualType": "clusteredColumnChart",
     "query": {
@@ -16,6 +7,7 @@
         "Category": {
           "projections": [
             {
+              "queryRef": "cleaned_air_quality.PM10 Bin",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,15 +18,14 @@
                   "Property": "PM10 Bin"
                 }
               },
-              "queryRef": "cleaned_air_quality.PM10 Bin",
-              "nativeQueryRef": "PM10 Bin",
-              "active": true
+              "nativeQueryRef": "PM10 Bin"
             }
           ]
         },
         "Y": {
           "projections": [
             {
+              "queryRef": "_Measures.PM10 Days",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -45,7 +36,6 @@
                   "Property": "PM10 Days"
                 }
               },
-              "queryRef": "_Measures.PM10 Days",
               "nativeQueryRef": "PM10 Days"
             }
           ]
@@ -115,6 +105,7 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -149,7 +140,15 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 320,
+    "y": 84,
+    "width": 292,
+    "height": 167,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }

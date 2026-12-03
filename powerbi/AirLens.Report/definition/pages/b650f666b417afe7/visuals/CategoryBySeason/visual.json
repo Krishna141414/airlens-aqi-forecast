@@ -1,14 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "CategoryBySeason",
-  "position": {
-    "x": 16,
-    "y": 459,
-    "z": 0,
-    "height": 245,
-    "width": 888,
-    "tabOrder": 0
-  },
   "visual": {
     "visualType": "hundredPercentStackedBarChart",
     "query": {
@@ -16,6 +7,7 @@
         "Category": {
           "projections": [
             {
+              "queryRef": "DimDate.Season",
               "field": {
                 "Column": {
                   "Expression": {
@@ -26,15 +18,14 @@
                   "Property": "Season"
                 }
               },
-              "queryRef": "DimDate.Season",
-              "nativeQueryRef": "Season",
-              "active": true
+              "nativeQueryRef": "Season"
             }
           ]
         },
         "Series": {
           "projections": [
             {
+              "queryRef": "DimCategory.AQI_Category",
               "field": {
                 "Column": {
                   "Expression": {
@@ -45,7 +36,6 @@
                   "Property": "AQI_Category"
                 }
               },
-              "queryRef": "DimCategory.AQI_Category",
               "nativeQueryRef": "AQI_Category"
             }
           ]
@@ -53,6 +43,7 @@
         "Y": {
           "projections": [
             {
+              "queryRef": "_Measures.% Days by Category",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -63,7 +54,6 @@
                   "Property": "% Days by Category"
                 }
               },
-              "queryRef": "_Measures.% Days by Category",
               "nativeQueryRef": "% Days by Category"
             }
           ]
@@ -455,6 +445,13 @@
                   "Value": "10D"
                 }
               }
+            },
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
             }
           }
         }
@@ -482,12 +479,26 @@
                   "Value": "1D"
                 }
               }
-            }
-          }
-        },
-        {
-          "properties": {
+            },
             "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E9EEF5'"
+                    }
+                  }
+                }
+              }
+            },
+            "enableBackground": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "backgroundColor": {
               "solid": {
                 "color": {
                   "expr": {
@@ -497,320 +508,14 @@
                   }
                 }
               }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "DimCategory"
-                          }
-                        },
-                        "Property": "AQI_Category"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Good'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0B0D10'"
-                    }
-                  }
+            },
+            "backgroundTransparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "30D"
                 }
               }
             }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "DimCategory"
-                          }
-                        },
-                        "Property": "AQI_Category"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Satisfactory'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0B0D10'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "DimCategory"
-                          }
-                        },
-                        "Property": "AQI_Category"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Moderate'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0B0D10'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "DimCategory"
-                          }
-                        },
-                        "Property": "AQI_Category"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Poor'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F7F3EE'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "DimCategory"
-                          }
-                        },
-                        "Property": "AQI_Category"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Very Poor'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F7F3EE'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "DimCategory"
-                          }
-                        },
-                        "Property": "AQI_Category"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Severe'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F7F3EE'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "DimCategory"
-                          }
-                        },
-                        "Property": "AQI_Category"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Beyond scale (>500)'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F7F3EE'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "DimCategory"
-                          }
-                        },
-                        "Property": "AQI_Category"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Unavailable'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
           }
         }
       ],
@@ -828,6 +533,7 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -862,7 +568,15 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  }
+    }
+  },
+  "position": {
+    "x": 16,
+    "y": 459,
+    "width": 888,
+    "height": 245,
+    "z": 0,
+    "tabOrder": 0
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
 }
