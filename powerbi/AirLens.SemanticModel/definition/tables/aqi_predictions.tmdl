@@ -111,7 +111,7 @@ table aqi_predictions
 		mode: import
 		source =
 				let
-				  Source = Csv.Document(File.Contents("D:\Internship Projects\airlens-aqi-forecast\outputs\powerbi\aqi_predictions.csv"), [Delimiter = ",", Columns = 10, QuoteStyle = QuoteStyle.None]),
+				  Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\aqi_predictions.csv"), [Delimiter = ",", Columns = 10, QuoteStyle = QuoteStyle.None]),
 				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"prediction_id", Int64.Type}, {"city", type text}, {"forecast_origin_date", type date}, {"prediction_date", type date}, {"predicted_aqi", Int64.Type}, {"predicted_category", type text}, {"recorded_aqi", Int64.Type}, {"model", type text}, {"user_id", Int64.Type}, {"created_at", type datetime}}, "en-US")
 				in

@@ -85,7 +85,7 @@ The Power BI report has four pages: Air Quality Overview, City-Wise Analysis, Po
 You need Python 3.12 or newer and Node.js 20 or newer. The cleaned data and the trained models are in the repository, so the notebook is optional.
 
 ```powershell
-git clone <repository-url>
+git clone https://github.com/Krishna141414/airlens-aqi-forecast.git
 cd airlens-aqi-forecast
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -117,7 +117,7 @@ Tests: `pytest -q`.
 
 1. Run `flask --app run export-powerbi` to write the app's forecasts to `outputs\powerbi\aqi_predictions.csv`. The other four CSVs come from the notebook and are in the repository.
 2. Open `powerbi\AirLens.pbip` in Power BI Desktop.
-3. If Desktop can't find the CSVs, go to **Transform data > Data source settings > Change Source** and point each one at your `outputs\powerbi` folder. The file paths in the project are absolute.
+3. Once after cloning, go to **Home > Transform data > Edit parameters** and set **DataFolder** to the full path of your `outputs\powerbi` folder, for example `C:\projects\airlens-aqi-forecast\outputs\powerbi`. Click **OK**, then **Apply changes** if Desktop asks.
 4. Click **Refresh**.
 
 `scripts\build_powerbi_report.py` builds the pages with the `pbir` CLI, and `scripts\check_powerbi_layout.py` checks them for overlaps, margins and font sizes. The DAX is listed in `powerbi\measures.dax`.

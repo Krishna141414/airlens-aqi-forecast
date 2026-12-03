@@ -158,7 +158,7 @@ table city_aqi_summary
 		mode: import
 		source =
 				let
-				  Source = Csv.Document(File.Contents("D:\Internship Projects\airlens-aqi-forecast\outputs\powerbi\city_aqi_summary.csv"), [Delimiter = ",", Columns = 16, QuoteStyle = QuoteStyle.None]),
+				  Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\city_aqi_summary.csv"), [Delimiter = ",", Columns = 16, QuoteStyle = QuoteStyle.None]),
 				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"city", type text}, {"records", Int64.Type}, {"avg_aqi", type number}, {"min_aqi", Int64.Type}, {"max_aqi", Int64.Type}, {"avg_pm25", type number}, {"avg_pm10", type number}, {"worst_month", type text}, {"pct_good", type number}, {"pct_satisfactory", type number}, {"pct_moderate", type number}, {"pct_poor", type number}, {"pct_very_poor", type number}, {"pct_severe", type number}, {"pct_beyond_scale", type number}, {"pct_unavailable", type number}}, "en-US")
 				in

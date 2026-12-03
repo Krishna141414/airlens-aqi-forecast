@@ -108,7 +108,7 @@ table historical_predictions
 		mode: import
 		source =
 				let
-				  Source = Csv.Document(File.Contents("D:\Internship Projects\airlens-aqi-forecast\outputs\powerbi\historical_predictions.csv"), [Delimiter = ",", Columns = 10, QuoteStyle = QuoteStyle.None]),
+				  Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\historical_predictions.csv"), [Delimiter = ",", Columns = 10, QuoteStyle = QuoteStyle.None]),
 				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"city", type text}, {"origin_date", type date}, {"prediction_date", type date}, {"actual_aqi", Int64.Type}, {"predicted_aqi", type number}, {"model", type text}, {"error", type number}, {"abs_error", type number}, {"actual_category", type text}, {"predicted_category", type text}}, "en-US")
 				in

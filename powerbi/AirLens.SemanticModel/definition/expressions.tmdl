@@ -1,0 +1,6 @@
+/// Folder that holds the five exported CSVs. Set it once after cloning: Transform data > Edit parameters.
+expression DataFolder = "D:\Internship Projects\airlens-aqi-forecast\outputs\powerbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8f1c2b9e-3d47-4a6b-9a55-61d0c7e2f4b3
+
+	annotation PBI_ResultType = Text
+

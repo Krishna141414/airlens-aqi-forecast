@@ -200,7 +200,7 @@ table cleaned_air_quality
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("D:\Internship Projects\airlens-aqi-forecast\outputs\powerbi\cleaned_air_quality.csv"), [Delimiter = ",", Columns = 22, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\cleaned_air_quality.csv"), [Delimiter = ",", Columns = 22, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
 				    #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				    #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"City", type text}, {"Date", type date}, {"PM2.5", type number}, {"PM10", type number}, {"NO", type number}, {"NO2", type number}, {"NOx", type number}, {"NH3", type number}, {"CO", type number}, {"SO2", type number}, {"O3", type number}, {"Benzene", type number}, {"Toluene", type number}, {"Xylene", type number}, {"AQI", type number}, {"AQI_Bucket", type text}, {"is_outlier", type logical}, {"Year", Int64.Type}, {"Month", Int64.Type}, {"MonthName", type text}, {"Season", type text}, {"AQI_Category", type text}}, "en-US")
 				in

@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["cleaned_air_quality","aqi_predictions","city_aqi_summary","historical_predictions","model_comparison"]
+annotation PBI_QueryOrder = ["DataFolder","cleaned_air_quality","aqi_predictions","city_aqi_summary","historical_predictions","model_comparison"]
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 

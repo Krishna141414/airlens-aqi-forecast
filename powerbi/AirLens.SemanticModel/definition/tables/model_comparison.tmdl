@@ -70,7 +70,7 @@ table model_comparison
 		mode: import
 		source =
 				let
-				  Source = Csv.Document(File.Contents("D:\Internship Projects\airlens-aqi-forecast\outputs\powerbi\model_comparison.csv"), [Delimiter = ",", Columns = 7, QuoteStyle = QuoteStyle.None]),
+				  Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\model_comparison.csv"), [Delimiter = ",", Columns = 7, QuoteStyle = QuoteStyle.None]),
 				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"model", type text}, {"split", type text}, {"MAE", type number}, {"MSE", type number}, {"RMSE", type number}, {"R2", type number}, {"is_best", type logical}}, "en-US")
 				in
