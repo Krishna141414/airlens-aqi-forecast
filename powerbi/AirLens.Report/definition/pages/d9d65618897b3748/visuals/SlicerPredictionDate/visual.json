@@ -1,5 +1,14 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "SlicerPredictionDate",
+  "position": {
+    "x": 16,
+    "y": 184,
+    "z": 0,
+    "height": 104,
+    "width": 303,
+    "tabOrder": 0
+  },
   "visual": {
     "visualType": "slicer",
     "query": {
@@ -7,7 +16,6 @@
         "Values": {
           "projections": [
             {
-              "queryRef": "DimDate.Date",
               "field": {
                 "Column": {
                   "Expression": {
@@ -18,7 +26,9 @@
                   "Property": "Date"
                 }
               },
-              "nativeQueryRef": "Date"
+              "queryRef": "DimDate.Date",
+              "nativeQueryRef": "Date",
+              "active": true
             }
           ]
         }
@@ -100,15 +110,6 @@
     },
     "drillFilterOtherVisuals": true
   },
-  "position": {
-    "x": 16,
-    "y": 184,
-    "width": 303,
-    "height": 104,
-    "z": 0,
-    "tabOrder": 0
-  },
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "filterConfig": {
     "filters": [
       {
@@ -124,7 +125,6 @@
           }
         },
         "type": "Categorical",
-        "howCreated": "User",
         "filter": {
           "Version": 2,
           "From": [
@@ -282,7 +282,8 @@
               }
             }
           ]
-        }
+        },
+        "howCreated": "User"
       }
     ]
   }

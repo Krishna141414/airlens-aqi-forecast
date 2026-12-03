@@ -1,5 +1,14 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "CategoryBySeason",
+  "position": {
+    "x": 16,
+    "y": 459,
+    "z": 0,
+    "height": 245,
+    "width": 888,
+    "tabOrder": 0
+  },
   "visual": {
     "visualType": "hundredPercentStackedBarChart",
     "query": {
@@ -7,7 +16,6 @@
         "Category": {
           "projections": [
             {
-              "queryRef": "DimDate.Season",
               "field": {
                 "Column": {
                   "Expression": {
@@ -18,14 +26,15 @@
                   "Property": "Season"
                 }
               },
-              "nativeQueryRef": "Season"
+              "queryRef": "DimDate.Season",
+              "nativeQueryRef": "Season",
+              "active": true
             }
           ]
         },
         "Series": {
           "projections": [
             {
-              "queryRef": "DimCategory.AQI_Category",
               "field": {
                 "Column": {
                   "Expression": {
@@ -36,6 +45,7 @@
                   "Property": "AQI_Category"
                 }
               },
+              "queryRef": "DimCategory.AQI_Category",
               "nativeQueryRef": "AQI_Category"
             }
           ]
@@ -43,7 +53,6 @@
         "Y": {
           "projections": [
             {
-              "queryRef": "_Measures.% Days by Category",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -54,6 +63,7 @@
                   "Property": "% Days by Category"
                 }
               },
+              "queryRef": "_Measures.% Days by Category",
               "nativeQueryRef": "% Days by Category"
             }
           ]
@@ -533,7 +543,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -568,15 +577,7 @@
           }
         }
       ]
-    }
-  },
-  "position": {
-    "x": 16,
-    "y": 459,
-    "width": 888,
-    "height": 245,
-    "z": 0,
-    "tabOrder": 0
-  },
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }

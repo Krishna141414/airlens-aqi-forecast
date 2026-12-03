@@ -18,6 +18,8 @@ table cleaned_air_quality
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column 'PM2.5'
 		dataType: double
 		lineageTag: 53bf51a4-f372-4623-bdb7-8f7ac8183205

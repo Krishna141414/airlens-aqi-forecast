@@ -1,5 +1,14 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "PmByCity",
+  "position": {
+    "x": 331,
+    "y": 84,
+    "z": 0,
+    "height": 620,
+    "width": 303,
+    "tabOrder": 0
+  },
   "visual": {
     "visualType": "clusteredBarChart",
     "query": {
@@ -7,7 +16,6 @@
         "Category": {
           "projections": [
             {
-              "queryRef": "DimCity.City",
               "field": {
                 "Column": {
                   "Expression": {
@@ -18,14 +26,15 @@
                   "Property": "City"
                 }
               },
-              "nativeQueryRef": "City"
+              "queryRef": "DimCity.City",
+              "nativeQueryRef": "City",
+              "active": true
             }
           ]
         },
         "Y": {
           "projections": [
             {
-              "queryRef": "_Measures.Avg PM2.5",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -36,10 +45,10 @@
                   "Property": "Avg PM2.5"
                 }
               },
+              "queryRef": "_Measures.Avg PM2.5",
               "nativeQueryRef": "Avg PM2.5"
             },
             {
-              "queryRef": "_Measures.Avg PM10",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -50,6 +59,7 @@
                   "Property": "Avg PM10"
                 }
               },
+              "queryRef": "_Measures.Avg PM10",
               "nativeQueryRef": "Avg PM10"
             }
           ]
@@ -160,7 +170,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -222,15 +231,7 @@
           }
         }
       ]
-    }
-  },
-  "position": {
-    "x": 331,
-    "y": 84,
-    "width": 303,
-    "height": 620,
-    "z": 0,
-    "tabOrder": 0
-  },
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }
