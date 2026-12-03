@@ -1,5 +1,7 @@
 # AirLens
 
+▶ Video walkthrough: https://drive.google.com/file/d/14qwvDyDJ9TThVxyVZQFMtMxCcikG_Rbh/view?usp=sharing
+
 AirLens analyses daily air quality in 26 Indian cities from 2015 to July 2020 and forecasts the next day's AQI for 12 of them. A Jupyter notebook trains the models, a Flask app serves the history and the forecasts, and a Power BI report covers the same data.
 
 The dataset ends on 1 July 2020, so every forecast is historical. The app labels each one "Forecast for *date*, based on data up to *origin date*".
