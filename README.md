@@ -4,13 +4,15 @@ AirLens analyses daily air quality in 26 Indian cities from 2015 to July 2020 an
 
 The dataset ends on 1 July 2020, so every forecast is historical. The app labels each one "Forecast for *date*, based on data up to *origin date*".
 
-![Landing page with a Delhi forecast for 1 January 2020](docs/screens/readme/landing.png)
+![Landing page with a Delhi forecast for 1 January 2020](docs/screens/app/01-landing.png)
 
 | Forecast | Dashboard |
 |---|---|
-| ![Forecast page: 507 for Delhi on 2 November 2019, with a gauge and the recorded value](docs/screens/readme/forecast.png) | ![User dashboard with the India map and the share of days per category](docs/screens/readme/dashboard.png) |
+| ![Forecast page: 310 for Lucknow on 20 February 2019, with the gauge, the recorded value and the inputs that moved it](docs/screens/app/04-forecast.png) | ![User dashboard with the India map, the share of days per category and city cards](docs/screens/app/03-dashboard.png) |
 
-![Power BI report, Air Quality Overview page](docs/screens/readme/powerbi.png)
+![Power BI report, Air Quality Overview page](docs/screens/powerbi/01-air-quality-overview.png)
+
+More pages are in [Screenshots](#screenshots).
 
 ## How it fits together
 
@@ -50,6 +52,33 @@ For admins:
 - Model status and metrics, all forecasts, and downloadable reports
 
 The Power BI report has four pages: Air Quality Overview, City-Wise Analysis, Pollutant & Seasonal, and ML Prediction Analysis.
+
+## Screenshots
+
+<details>
+<summary>Web app</summary>
+
+| | |
+|---|---|
+| History ![History page for Delhi with statistics and daily readings](docs/screens/app/05-history.png) | Visualizations ![Daily, monthly, yearly and seasonal charts for Delhi](docs/screens/app/06-visualizations.png) |
+| Compare cities ![Delhi, Patna and Bengaluru side by side](docs/screens/app/07-compare.png) | Models ![Model metrics next to the baseline](docs/screens/app/08-models.png) |
+| My forecasts ![List of saved forecasts with recorded values](docs/screens/app/09-my-forecasts.png) | Log in ![Log in page](docs/screens/app/02-login.png) |
+| Admin overview ![Counts, latest forecasts and newest accounts](docs/screens/app/10-admin-dashboard.png) | Admin users ![User list with search and a deactivate button](docs/screens/app/11-admin-users.png) |
+| Admin models ![Model file status, metrics and cities without forecasts](docs/screens/app/12-admin-models.png) | Admin reports ![Report previews with CSV downloads](docs/screens/app/13-admin-reports.png) |
+| Error page ![Page not found](docs/screens/app/14-error-404.png) | |
+
+</details>
+
+<details>
+<summary>Power BI report</summary>
+
+![City-Wise Analysis page](docs/screens/powerbi/02-city-wise-analysis.png)
+
+![Pollutant & Seasonal page](docs/screens/powerbi/03-pollutant-seasonal.png)
+
+![ML Prediction Analysis page](docs/screens/powerbi/04-ml-prediction-analysis.png)
+
+</details>
 
 ## Run it on Windows
 
